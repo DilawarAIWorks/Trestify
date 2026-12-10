@@ -1,0 +1,43 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# builds
+.next/
+.out/
+.open-next/
+.wrangler/
+dist/
+tsconfig.tsbuildinfo
+
+# local data (demo analytics + synced catalog cache)
+.data/
+*.sqlite
+*.sqlite3
+
+# environment
+.env
+.env.local
+.env.development
+.env.production
+.env*.local
+!.env.example
+
+# misc
+.DS_Store
+Thumbs.db
+coverage/
+*.log
+.vercel
+
+# Local smoke-test responses, cookies and workspace settings
+/.login-*
+/.verify-*
+/.track-*
+/.export.csv
+/.cron-body.txt
+/.sync-body.txt
+/.opencode/
+.dev.vars*
+trestify-catalogue-*.json

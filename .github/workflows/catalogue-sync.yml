@@ -1,0 +1,27 @@
+name: Sync Trestify catalogue
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: trestify-catalogue-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      TRESTIFY_URL: ${{ vars.TRESTIFY_URL }}
+      CRON_SECRET: ${{ secrets.CRON_SECRET }}
+    steps:
+      - name: Refresh the deployed catalogue
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${TRESTIFY_URL:?Set the production HTTPS origin in repository variables}"
+          : "${CRON_SECRET:?Set the same cron secret on the Worker and in GitHub}"
+          curl --proto '=https' --fail --silent --show-error --max-time 90 \
+            --request POST --header "Authorization: Bearer ${CRON_SECRET}" \
+            "${TRESTIFY_URL%/}/api/cron/sync" |
+            jq -e '.ok == true and .run.source == "google" and .run.status == "success"'

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Illustration of a sports watch with a fabric strap">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B0D0F"/>
+      <stop offset="1" stop-color="#343B42"/>
+    </linearGradient>
+    <linearGradient id="case" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#64748B"/>
+      <stop offset="1" stop-color="#1E293B"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <circle cx="620" cy="140" r="130" fill="#B6F500" opacity="0.07"/>
+  <circle cx="180" cy="460" r="120" fill="#FF4D1A" opacity="0.1"/>
+  <path d="M330 120h140l-16 120H346Z" fill="#1B1F24" stroke="#475569" stroke-width="2"/>
+  <path d="M340 360h120l20 130H320Z" fill="#1B1F24" stroke="#475569" stroke-width="2"/>
+  <rect x="286" y="196" width="228" height="252" rx="58" fill="url(#case)" stroke="#94A3B8" stroke-width="2"/>
+  <rect x="310" y="222" width="180" height="200" rx="42" fill="#05070B"/>
+  <circle cx="400" cy="322" r="66" fill="none" stroke="#FF4D1A" stroke-width="8" stroke-dasharray="300 120" stroke-linecap="round" transform="rotate(-90 400 322)"/>
+  <circle cx="400" cy="322" r="66" fill="none" stroke="#B6F500" stroke-width="8" stroke-dasharray="90 330" stroke-linecap="round" transform="rotate(120 400 322)"/>
+  <path d="M400 322l38-26" stroke="#F8FAFC" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="400" cy="322" r="6" fill="#F8FAFC"/>
+  <rect x="520" y="278" width="14" height="36" rx="7" fill="#94A3B8"/>
+  <rect x="520" y="330" width="14" height="24" rx="7" fill="#94A3B8"/>
+  <path d="M334 130l-20 100M466 130l20 100" stroke="#475569" stroke-width="2" opacity="0.6"/>
+</svg>

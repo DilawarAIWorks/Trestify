@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Illustration of a textured foam roller">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#111315"/>
+      <stop offset="1" stop-color="#343B42"/>
+    </linearGradient>
+    <linearGradient id="foam" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF6A3D"/>
+      <stop offset="0.6" stop-color="#FF4D1A"/>
+      <stop offset="1" stop-color="#A82808"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <circle cx="200" cy="160" r="110" fill="#B6F500" opacity="0.08"/>
+  <ellipse cx="400" cy="470" rx="270" ry="26" fill="#000000" opacity="0.45"/>
+  <g transform="rotate(-16 400 320)">
+    <rect x="140" y="260" width="520" height="120" rx="60" fill="url(#foam)"/>
+    <ellipse cx="140" cy="320" rx="34" ry="60" fill="#7A1F06"/>
+    <ellipse cx="660" cy="320" rx="34" ry="60" fill="#FF6A3D"/>
+    <g fill="#111315" opacity="0.55">
+      <circle cx="260" cy="300" r="9"/><circle cx="320" cy="340" r="9"/><circle cx="380" cy="300" r="9"/><circle cx="440" cy="340" r="9"/><circle cx="500" cy="300" r="9"/><circle cx="560" cy="340" r="9"/>
+    </g>
+    <path d="M220 268h340M220 372h340" stroke="#FFB299" stroke-width="3" opacity="0.3"/>
+  </g>
+  <path d="M120 440h560" stroke="#B6F500" stroke-width="3" opacity="0.35"/>
+  <path d="M620 200v80M600 220h40" stroke="#B6F500" stroke-width="3" opacity="0.5"/>
+</svg>

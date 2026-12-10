@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Illustration of a compact mirrorless camera">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0C1D33"/>
+      <stop offset="1" stop-color="#090B10"/>
+    </linearGradient>
+    <radialGradient id="lens" cx="0.4" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#38BDF8" stop-opacity="0.85"/>
+      <stop offset="0.45" stop-color="#12395C"/>
+      <stop offset="1" stop-color="#05070B"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <circle cx="650" cy="150" r="130" fill="#38BDF8" opacity="0.08"/>
+  <ellipse cx="400" cy="500" rx="230" ry="24" fill="#000000" opacity="0.4"/>
+  <rect x="200" y="240" width="400" height="220" rx="30" fill="#171D2C" stroke="#38BDF8" stroke-width="2"/>
+  <rect x="252" y="196" width="120" height="56" rx="16" fill="#121622" stroke="#38BDF8" stroke-width="2" opacity="0.8"/>
+  <circle cx="400" cy="350" r="104" fill="#0C111B" stroke="#64748B" stroke-width="4"/>
+  <circle cx="400" cy="350" r="82" fill="url(#lens)"/>
+  <circle cx="366" cy="316" r="20" fill="#E0F2FE" opacity="0.35"/>
+  <rect x="520" y="270" width="42" height="14" rx="7" fill="#38BDF8" opacity="0.75"/>
+  <circle cx="548" cy="320" r="9" fill="#38BDF8" opacity="0.5"/>
+  <path d="M250 420h100" stroke="#38BDF8" stroke-width="2" opacity="0.35"/>
+  <path d="M470 240h80" stroke="#6366F1" stroke-width="3" opacity="0.55"/>
+</svg>

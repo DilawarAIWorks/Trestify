@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Illustration of a matte cream air fryer">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F6E5D9"/>
+      <stop offset="1" stop-color="#EBCBB6"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FBF6EE"/>
+      <stop offset="1" stop-color="#E7DACB"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <circle cx="640" cy="140" r="120" fill="#FAF6F0" opacity="0.55"/>
+  <ellipse cx="400" cy="505" rx="220" ry="26" fill="#8C5B42" opacity="0.18"/>
+  <rect x="250" y="150" width="300" height="340" rx="46" fill="url(#body)" stroke="#C9A98F" stroke-width="2"/>
+  <rect x="282" y="188" width="236" height="60" rx="24" fill="#B84A27" opacity="0.9"/>
+  <rect x="304" y="210" width="192" height="16" rx="8" fill="#FAF6F0" opacity="0.85"/>
+  <rect x="282" y="278" width="236" height="180" rx="18" fill="#F3ECE1" stroke="#D8C3AE" stroke-width="2"/>
+  <circle cx="400" cy="368" r="46" fill="#D99C7C" opacity="0.35"/>
+  <rect x="352" y="352" width="96" height="32" rx="16" fill="#B84A27" opacity="0.75"/>
+  <circle cx="336" cy="232" r="10" fill="#FAF6F0"/>
+  <rect x="330" y="430" width="140" height="10" rx="5" fill="#C9A98F" opacity="0.6"/>
+  <path d="M560 240c42 0 74 30 74 68s-32 68-74 68" fill="none" stroke="#B84A27" stroke-width="4" opacity="0.35"/>
+</svg>

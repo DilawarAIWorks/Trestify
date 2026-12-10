@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Illustration of a round oak side table">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FBFAF7"/>
+      <stop offset="1" stop-color="#E9EEE8"/>
+    </linearGradient>
+    <linearGradient id="oak" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#C7A98D"/>
+      <stop offset="1" stop-color="#9C7D60"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <rect x="120" y="470" width="560" height="8" fill="#DED9D0"/>
+  <circle cx="600" cy="140" r="110" fill="#FFFFFF" opacity="0.35"/>
+  <ellipse cx="400" cy="468" rx="180" ry="26" fill="#5B6F5E" opacity="0.15"/>
+  <path d="M290 300h220l-16 164h-188Z" fill="#B08E6E" opacity="0.35"/>
+  <ellipse cx="400" cy="300" rx="180" ry="40" fill="url(#oak)"/>
+  <ellipse cx="400" cy="294" rx="180" ry="40" fill="#D3B597"/>
+  <ellipse cx="400" cy="294" rx="148" ry="30" fill="none" stroke="#B08E6E" stroke-width="2" opacity="0.5"/>
+  <path d="M310 330v122M490 330v122" stroke="#9C7D60" stroke-width="10" stroke-linecap="round"/>
+  <path d="M310 452v16M490 452v16" stroke="#7B6048" stroke-width="12" stroke-linecap="round"/>
+  <rect x="356" y="250" width="88" height="52" rx="6" fill="#5B6F5E" opacity="0.6"/>
+  <path d="M370 250c0-28 12-46 30-46s30 18 30 46" fill="none" stroke="#5B6F5E" stroke-width="3" opacity="0.5"/>
+</svg>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Illustration of a chef knife on a wooden board">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F6E5D9"/>
+      <stop offset="1" stop-color="#E2D5C3"/>
+    </linearGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F4F1EC"/>
+      <stop offset="0.5" stop-color="#B9B3AA"/>
+      <stop offset="1" stop-color="#7E7970"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <circle cx="660" cy="130" r="110" fill="#FAF6F0" opacity="0.45"/>
+  <rect x="150" y="330" width="500" height="150" rx="18" fill="#C9A98F" opacity="0.55"/>
+  <rect x="150" y="330" width="500" height="22" rx="11" fill="#D8BCA1" opacity="0.8"/>
+  <g transform="rotate(-18 400 300)">
+    <path d="M210 320c80-56 260-78 380-40l4 34c-120 38-300 20-384 6Z" fill="url(#steel)" stroke="#6E6A63" stroke-width="2"/>
+    <rect x="560" y="280" width="130" height="46" rx="20" fill="#5A3A2A"/>
+    <circle cx="600" cy="303" r="5" fill="#C9A98F"/>
+    <circle cx="630" cy="303" r="5" fill="#C9A98F"/>
+    <circle cx="660" cy="303" r="5" fill="#C9A98F"/>
+  </g>
+  <path d="M200 460h400" stroke="#8C5B42" stroke-width="3" opacity="0.3" stroke-dasharray="10 12"/>
+</svg>

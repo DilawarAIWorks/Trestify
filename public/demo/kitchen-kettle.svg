@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Illustration of a copper stovetop kettle">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FAF6F0"/>
+      <stop offset="1" stop-color="#F3DCCB"/>
+    </linearGradient>
+    <linearGradient id="copper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#D98A5F"/>
+      <stop offset="0.55" stop-color="#B84A27"/>
+      <stop offset="1" stop-color="#8C3A20"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <ellipse cx="400" cy="500" rx="240" ry="24" fill="#8C5B42" opacity="0.16"/>
+  <rect x="180" y="470" width="440" height="14" rx="7" fill="#C9A98F" opacity="0.5"/>
+  <path d="M300 300c0-70 45-118 105-118s105 48 105 118v128c0 34-26 58-58 58h-94c-32 0-58-24-58-58Z" fill="url(#copper)"/>
+  <path d="M300 330c-62 8-96 44-96 88 0 34 22 58 54 64" fill="none" stroke="#8C3A20" stroke-width="18" stroke-linecap="round"/>
+  <path d="M510 320l104-42c14-6 26 4 30 16 4 14-2 24-14 30l-88 44" fill="url(#copper)"/>
+  <path d="M352 182c12-54 84-54 96 0" fill="none" stroke="#5A3A2A" stroke-width="16" stroke-linecap="round"/>
+  <ellipse cx="400" cy="184" rx="74" ry="16" fill="#8C3A20"/>
+  <path d="M342 232c20-14 96-14 116 0" stroke="#F3DCCB" stroke-width="4" fill="none" opacity="0.5"/>
+  <circle cx="598" cy="180" r="74" fill="#FAF6F0" opacity="0.4"/>
+</svg>
