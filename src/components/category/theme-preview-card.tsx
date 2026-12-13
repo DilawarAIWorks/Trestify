@@ -5,7 +5,7 @@ import { ArrowUpRightIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 
 interface ThemePreviewCardProps {
-  category: CategoryDefinition;
+  category: Pick<CategoryDefinition, "slug" | "image" | "name" | "tagline">;
   theme: ThemeDefinition;
   count: number;
   className?: string;

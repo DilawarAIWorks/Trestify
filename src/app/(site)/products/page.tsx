@@ -4,29 +4,29 @@ import { ProductExplorer } from "@/components/product/product-explorer";
 import { ShaderBackdrop } from "@/components/visual/shader-backdrop";
 import { Breadcrumbs } from "@/components/navigation/breadcrumbs";
 import { DemoCatalogNote } from "@/components/ui/disclosure";
-import { getCatalogProducts } from "@/lib/catalog";
-import { getPrimaryCategoryDefinitions, getTheme, THEMES } from "@/lib/themes/registry";
+import { getCatalogProducts, getCategorySummaries } from "@/lib/catalog";
+import { getTheme, THEMES } from "@/lib/themes/registry";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { isDemoMode } from "@/lib/env";
 
 export const metadata: Metadata = buildMetadata({
   title: "The Edit — Every Product in the Trestify Catalogue",
   description:
-    "Browse every independently researched product in the Trestify catalogue: kitchen tools, electronics, home objects, and fitness equipment. Filter by room and read the editorial note before you buy.",
+    "Browse fashion, beauty and electronics. Filter by category or search for a brand, material or product.",
   path: "/products",
   keywords: [
     "curated products",
-    "kitchen tools",
-    "home objects",
+    "fashion",
+    "beauty",
     "electronics",
-    "fitness gear",
+    "accessories",
     "independent product catalogue",
   ],
 });
 
 export default async function ProductsPage() {
   const products = await getCatalogProducts();
-  const categories = getPrimaryCategoryDefinitions();
+  const categories = await getCategorySummaries();
   const theme = THEMES.global;
   const total = products.length;
   const latest = [...products].sort((a, b) => b.lastUpdated.localeCompare(a.lastUpdated))[0];
@@ -49,7 +49,7 @@ export default async function ProductsPage() {
               </h1>
               <p className="lede mt-4">
                 {total} independently researched products across{" "}
-                {categories.length} rooms. Filter by category, search by material
+                {categories.length} categories. Filter by category, search by material
                 or use, and follow any product through to its full editorial
                 note.
               </p>

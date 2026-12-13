@@ -1,4 +1,3 @@
-import type { PrimaryCategorySlug } from "@/types/theme";
 
 export const SITE_DISCLOSURE =
   "As an Amazon Associate I earn from qualifying purchases.";
@@ -6,7 +5,7 @@ export const SITE_DISCLOSURE =
 export const SITE_TAGLINE = "Fewer, better things. Chosen with care.";
 
 export interface NavCategory {
-  slug: PrimaryCategorySlug;
+  slug: string;
   name: string;
   tagline: string;
   navDescription: string;
@@ -33,11 +32,7 @@ export const FOOTER_GROUPS: { title: string; links: NavLink[] }[] = [
     title: "Discover",
     links: [
       { href: "/products", label: "All Products" },
-      { href: "/category/kitchen", label: "Kitchen" },
-      { href: "/category/electronics", label: "Electronics" },
-      { href: "/category/home", label: "Home" },
-      { href: "/category/fitness", label: "Fitness" },
-    ],
+            ],
   },
   {
     title: "Read",

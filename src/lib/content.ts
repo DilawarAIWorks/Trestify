@@ -3,21 +3,13 @@ import { DEMO_GUIDES, DEMO_POSTS } from "@/lib/data/demo-content";
 import type { Guide, Post } from "@/types/content";
 import { slugify } from "@/lib/slug";
 
-/**
- * Editorial content source.
- *
- * The launch guides and journal posts are demo fixtures referencing the demo
- * catalogue. In production mode they are hidden until the owner replaces them
- * with verified editorial content (no fake products, links, or claims).
- * To go live with real guides, swap DEMO_GUIDES/DEMO_POSTS for your reviewed
- * content module and keep the same Guide/Post contracts.
- */
+import { guides, posts } from "@/lib/data/editorial";
 export function getGuides(): Guide[] {
-  return isDemoMode() ? DEMO_GUIDES : [];
+  return isDemoMode() ? DEMO_GUIDES : guides;
 }
 
 export function getPosts(): Post[] {
-  return isDemoMode() ? DEMO_POSTS : [];
+  return isDemoMode() ? DEMO_POSTS : posts;
 }
 
 export function getGuideBySlug(slug: string): Guide | null {

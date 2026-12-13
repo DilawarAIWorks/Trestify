@@ -14,11 +14,7 @@ import {
   getCategorySummaries,
 } from "@/lib/catalog";
 import { getLatestGuides, getLatestPosts } from "@/lib/content";
-import {
-  getPrimaryCategoryDefinitions,
-  getTheme,
-} from "@/lib/themes/registry";
-import { THEMES } from "@/lib/themes/registry";
+import { getTheme, THEMES } from "@/lib/themes/registry";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { organizationJsonLd, websiteJsonLd } from "@/lib/seo/jsonld";
 import { isDemoMode } from "@/lib/env";
@@ -29,14 +25,14 @@ import type { Product } from "@/types/product";
 export const metadata: Metadata = buildMetadata({
   title: "Trestify — Fewer, better things. Chosen with care.",
   description:
-    "An independent editorial catalogue of kitchen, electronics, home, and fitness products. Human-researched picks, honest affiliate links, and buying guides with no scraped prices or paid rankings.",
+    "Explore fashion, beauty and electronics with practical buying notes and clearly disclosed Amazon links.",
   path: "/",
   keywords: [
     "product discovery",
     "buying guides",
-    "kitchen gear",
-    "home essentials",
-    "fitness equipment",
+    "fashion",
+    "beauty",
+    "accessories",
     "independent reviews",
   ],
 });
@@ -55,8 +51,7 @@ export default async function HomePage() {
     Promise.resolve(getLatestPosts(3)),
   ]);
 
-  const categories = getPrimaryCategoryDefinitions();
-  const summaryBySlug = new Map(summaries.map((summary) => [summary.slug, summary]));
+  const categories = summaries;
   const featured = products.filter((product) => product.featured).slice(0, 4);
   const heroProduct = featured[0] ?? products[0] ?? null;
   const heroTheme = THEMES.global;
@@ -97,10 +92,7 @@ export default async function HomePage() {
                 <span className="block text-muted">Chosen with care.</span>
               </h1>
               <p className="lede mt-6 max-w-xl">
-                An editorial catalogue for the kitchen, the desk, the quiet
-                corner, and the training corner. We research the object, not the
-                marketing, and we never mirror Amazon prices, ratings, or
-                reviews.
+                Explore clothing, beauty essentials and everyday tech. Each pick includes a short note on what to check before you buy.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <Link href="/products" className="btn btn-primary btn-lg">
@@ -173,21 +165,19 @@ export default async function HomePage() {
       <section className="section-tight section-rule">
         <div className="container-page">
           <SectionHeader
-            kicker="One catalogue, four voices"
-            title="Every room has its own language."
-            description="The typography, colour, motion, and layout change with the category. The editorial standard does not."
+            kicker="Shop by category"
+            title="Explore the collection."
             link={{ href: "/products", label: "See every product" }}
           />
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {categories.map((category, index) => {
               const theme = getTheme(category.themeId);
-              const summary = summaryBySlug.get(category.slug);
               return (
                 <Reveal key={category.slug} delay={index * 0.06}>
                   <ThemePreviewCard
                     category={category}
                     theme={theme}
-                    count={summary?.count ?? 0}
+                    count={category.count}
                     tall
                   />
                 </Reveal>
@@ -367,14 +357,14 @@ export default async function HomePage() {
               </p>
               <h2 className="display-md">Start with one useful thing.</h2>
               <p className="body-copy mt-2">
-                Browse by room, read the note, and buy only if it fits your life.
+                Browse by category, read the note, and buy only if it fits your life.
                 No countdowns, no fabricated urgency, no prices we cannot keep
                 current.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <Link href="/category/kitchen" className="btn btn-primary">
-                Start in the kitchen
+              <Link href="/products" className="btn btn-primary">
+                Browse all products
               </Link>
               <Link href="/search" className="btn btn-ghost">
                 Search the catalogue
