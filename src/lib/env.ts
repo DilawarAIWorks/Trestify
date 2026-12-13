@@ -5,12 +5,12 @@
 
 export function isDemoMode(): boolean {
   const value = process.env.DEMO_MODE;
-  if (value === undefined) return true;
+  if (value === undefined) return process.env.NODE_ENV !== "production";
   return !["false", "0", "no", "off"].includes(value.toLowerCase());
 }
 
 export function getSiteUrl(): string {
-  return (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+  return (process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL ? "https://trestify-store.vercel.app" : "http://localhost:3000")).replace(/\/$/, "");
 }
 
 export function getSiteName(): string {
@@ -22,7 +22,7 @@ export function getContactEmail(): string {
 }
 
 export function getAmazonTag(): string {
-  return process.env.AMAZON_ASSOCIATE_TAG || "trestify-20";
+  return process.env.AMAZON_ASSOCIATE_TAG || (isDemoMode() ? "trestify-20" : "terestifyai-20");
 }
 
 export function getGaMeasurementId(): string {

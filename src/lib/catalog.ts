@@ -120,7 +120,10 @@ export async function getCategorySummaries(): Promise<CategorySummary[]> {
     }
   }
 
-  return summaries;
+  return summaries.filter(category => category.count > 0).map(category => ({
+    ...category,
+    image: products.find(product => slugify(product.category) === category.slug)?.image ?? category.image,
+  }));
 }
 
 export async function getCatalogCategories(): Promise<string[]> {
