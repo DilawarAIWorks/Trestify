@@ -130,6 +130,7 @@ export default async function HomePage() {
                   <div className="relative aspect-[4/3] overflow-hidden rounded-[1rem] bg-accent-soft">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
+                      fetchPriority="high"
                       src={heroProduct.image}
                       alt={heroProduct.name}
                       className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
