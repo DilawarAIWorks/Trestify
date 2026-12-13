@@ -18,6 +18,14 @@ The storefront is deliberately honest: it never mirrors Amazon prices, ratings, 
 | Analytics | First-party views/clicks + optional consent-gated GA4 |
 | Tests | Vitest unit tests (Node environment) |
 
+## Vercel storefront
+
+Production defaults to the published catalogue with bundled WebP images on Vercel. Leave DEMO_MODE unset or set it to false. Set NEXT_PUBLIC_SITE_URL to the canonical origin, NEXT_PUBLIC_CONTACT_EMAIL to a monitored public inbox and AMAZON_ASSOCIATE_TAG to the tag on the published links.
+
+With Google credentials, sheet and Drive IDs configured, the Vercel adapter uses Next's shared data cache for the validated Google catalogue and image allowlist. It refreshes on demand after an hour. An authenticated sync validates the source and invalidates the cache for the next request. The bundled snapshot covers cold starts without credentials and failed initial reads. Update the snapshot when retiring products.
+
+Vercel without a durable store does not retain first-party analytics, admin settings or checklist changes between requests. Cloudflare D1 retains these features. Never commit the local environment or raw store.
+
 ## Quick start
 
 ```bash
