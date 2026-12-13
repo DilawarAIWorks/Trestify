@@ -55,9 +55,7 @@ export default function AboutPage() {
               An independent catalogue, built to be trusted.
             </h1>
             <p className="lede mt-4">
-              Trestify is an editorial product discovery site. We research
-              objects for the kitchen, the desk, the home, and the training
-              corner, then write down what we found in plain language. The
+              Trestify is an editorial product discovery site. We research everyday products and write down what we found in plain language. The
               catalogue is small on purpose.
             </p>
           </div>
@@ -78,12 +76,7 @@ export default function AboutPage() {
               a feed.
             </p>
             <p>
-              The catalogue spans four primary rooms — kitchen, electronics,
-              home, and fitness — with additional rooms added directly from the
-              owner&apos;s product sheet. Each room has its own visual language,
-              because a cast-iron pan and a pair of running shoes do not belong
-              in the same typographic mood. The editorial standard underneath is
-              shared.
+              Our notes focus on the details that change a decision, from the length of a trouser leg to the number of items in a skincare set. We link to the specific variant whenever possible.
             </p>
             <p>
               Trestify is reader-supported. Outbound links to Amazon are
