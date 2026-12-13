@@ -3,7 +3,7 @@ import { Logo } from "@/components/ui/logo";
 import { FOOTER_GROUPS, SITE_DISCLOSURE } from "@/lib/site";
 import { getContactEmail, getSiteName } from "@/lib/env";
 
-export function SiteFooter() {
+export function SiteFooter({ categories }: { categories: { slug: string; name: string }[] }) {
   const year = new Date().getFullYear();
   const siteName = getSiteName();
   const email = getContactEmail();
@@ -15,9 +15,7 @@ export function SiteFooter() {
           <div className="max-w-sm">
             <Logo />
             <p className="mt-4 text-sm leading-relaxed text-muted">
-              An independent product discovery catalogue for the things that
-              make a home work: the kitchen, the desk, the quiet corner, the
-              training corner. Researched by humans, linked honestly.
+              Explore everyday finds by category, compare the details and check the exact variant before you buy.
             </p>
             <p className="mt-4 text-xs text-muted">
               Editorial questions:{" "}
@@ -31,7 +29,7 @@ export function SiteFooter() {
             <div key={group.title}>
               <p className="footer-col-title">{group.title}</p>
               <ul>
-                {group.links.map((link) => (
+                {(group.title === "Discover" ? [...group.links, ...categories.map(({slug, name}) => ({href: "/category/" + slug, label: name}))] : group.links).map((link) => (
                   <li key={link.href}>
                     <Link href={link.href} className="footer-link">
                       {link.label}
