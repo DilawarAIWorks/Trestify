@@ -2,6 +2,8 @@ import type { StoreAdapter } from "@/lib/db/types";
 import { getD1Binding } from "@/lib/cloudflare";
 import { D1Store } from "@/lib/db/d1-store";
 
+import { isDemoMode } from "@/lib/env";
+
 let cachedAdapter: StoreAdapter | null = null;
 
 /**
@@ -16,6 +18,11 @@ export async function getStore(): Promise<StoreAdapter> {
   if (d1) {
     cachedAdapter = new D1Store(d1);
     return cachedAdapter;
+  }
+
+  if (process.env.VERCEL && !isDemoMode()) {
+    const { getVercelStore } = await import("./vercel-store");
+    return getVercelStore();
   }
 
   const { LocalStore } = await import("@/lib/db/local-store");
