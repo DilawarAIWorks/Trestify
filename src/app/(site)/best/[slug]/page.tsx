@@ -103,7 +103,7 @@ export default async function GuidePage({ params }: GuidePageProps) {
                 <span aria-hidden="true">·</span>
                 <span>{guide.readTime}</span>
                 <span aria-hidden="true">·</span>
-                <span>{guide.picks.length} picks</span>
+                <span>{picks.length} picks</span>
                 <span aria-hidden="true">·</span>
                 <span>Human-written</span>
               </div>
@@ -196,7 +196,7 @@ export default async function GuidePage({ params }: GuidePageProps) {
                     </h3>
                   </div>
                   <p className="text-sm leading-relaxed text-muted">
-                    {guide.picks[index]?.note}
+                    {guide.picks.find(pick => pick.productSlug === product.slug)?.note}
                   </p>
                   {product.keyFeatures.length > 0 ? (
                     <ul className="space-y-1.5">
