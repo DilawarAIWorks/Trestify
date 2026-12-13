@@ -16,7 +16,9 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const run = await runSync({ source: "auto" });
+    const run = process.env.VERCEL && !isDemoMode()
+      ? await (await import("@/lib/db/vercel-store")).refreshCatalogue()
+      : await runSync({ source: "auto" });
 
     // Public routes are request-rendered, but the site layout reads settings
     // and the catalogue through React `cache()`. Clear the layout cache so any
