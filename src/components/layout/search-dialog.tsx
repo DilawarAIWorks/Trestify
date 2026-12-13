@@ -22,6 +22,19 @@ interface SearchDialogProps {
   categories: NavCategory[];
 }
 
+export function trapTab(event: React.KeyboardEvent<HTMLElement>) {
+  if (event.key !== "Tab") return;
+  const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(
+    'button:not([disabled]), input:not([disabled]), a[href], [tabindex="0"]',
+  )).filter(el => el.tabIndex >= 0 && el.getClientRects().length);
+  const first = controls[0];
+  const last = controls.at(-1);
+  if (first && last && document.activeElement === (event.shiftKey ? first : last)) {
+    event.preventDefault();
+    (event.shiftKey ? last : first).focus();
+  }
+}
+
 export function SearchDialog({ open, onClose, categories }: SearchDialogProps) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -33,12 +46,14 @@ export function SearchDialog({ open, onClose, categories }: SearchDialogProps) {
 
   useEffect(() => {
     if (!open) return;
+    const previous = document.activeElement;
     const timer = window.setTimeout(() => inputRef.current?.focus(), 40);
     const original = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       window.clearTimeout(timer);
       document.body.style.overflow = original;
+      if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true });
     };
   }, [open]);
 
@@ -86,12 +101,14 @@ export function SearchDialog({ open, onClose, categories }: SearchDialogProps) {
     [onClose, router],
   );
 
-  const onKeyDown = (event: React.KeyboardEvent) => {
+  const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "Escape") {
       event.preventDefault();
       onClose();
       return;
     }
+    trapTab(event);
+    if (event.target !== inputRef.current) return;
     if (results.length === 0) {
       if (event.key === "Enter" && query.trim().length >= 2) {
         event.preventDefault();

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { Logo } from "@/components/ui/logo";
-import { SearchDialog } from "@/components/layout/search-dialog";
+import { SearchDialog, trapTab } from "@/components/layout/search-dialog";
 import {
   ArrowUpRightIcon,
   ChevronDownIcon,
@@ -26,6 +26,8 @@ export function SiteHeader({ categories }: SiteHeaderProps) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const shopRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLElement>(null);
+  const menuTrigger = useRef<HTMLButtonElement>(null);
   const closeTimer = useRef<number | null>(null);
 
   useEffect(() => {
@@ -42,15 +44,23 @@ export function SiteHeader({ categories }: SiteHeaderProps) {
 
   useEffect(() => {
     if (!mobileOpen) return;
+    const trigger = menuTrigger.current;
+    menuRef.current?.querySelector("button")?.focus();
     const original = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = original;
+      trigger?.focus({ preventScroll: true });
     };
   }, [mobileOpen]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      if (searchOpen) return;
+      if (mobileOpen) {
+        if (event.key === "Escape") setMobileOpen(false);
+        return;
+      }
       const target = event.target as HTMLElement | null;
       const typing =
         target &&
@@ -65,12 +75,15 @@ export function SiteHeader({ categories }: SiteHeaderProps) {
         event.preventDefault();
         setSearchOpen(true);
       } else if (event.key === "Escape") {
+        if (shopOpen && shopRef.current?.contains(target)) {
+          shopRef.current.querySelector("button")?.focus();
+        }
         setShopOpen(false);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [mobileOpen, searchOpen, shopOpen]);
 
   useEffect(() => {
     const onPointer = (event: MouseEvent) => {
@@ -217,6 +230,7 @@ export function SiteHeader({ categories }: SiteHeaderProps) {
             <button
               type="button"
               className="icon-button lg:hidden"
+              ref={menuTrigger}
               aria-label="Open menu"
               aria-expanded={mobileOpen}
               onClick={() => setMobileOpen(true)}
@@ -244,6 +258,8 @@ export function SiteHeader({ categories }: SiteHeaderProps) {
             onClick={() => setMobileOpen(false)}
           >
             <motion.nav
+              ref={menuRef}
+              onKeyDown={trapTab}
               aria-label="Mobile navigation"
               initial={{ x: "100%" }}
               animate={{ x: 0 }}
