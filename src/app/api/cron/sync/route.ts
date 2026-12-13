@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { runSync } from "@/lib/sync/engine";
-import { getCronSecret } from "@/lib/env";
+import { getCronSecret, isDemoMode } from "@/lib/env";
 import { revalidatePath } from "next/cache";
 
 export const runtime = "nodejs";
@@ -35,7 +35,9 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const run = await runSync({ source: "auto" });
+    const run = process.env.VERCEL && !isDemoMode()
+      ? await (await import("@/lib/db/vercel-store")).refreshCatalogue()
+      : await runSync({ source: "auto" });
     try {
       revalidatePath("/", "layout");
     } catch (error) {
