@@ -5,7 +5,7 @@ import { ProductCard } from "@/components/product/product-card";
 import { GuideCard, PostCard } from "@/components/content/guide-card";
 import { SectionHeader } from "@/components/ui/section-header";
 import { SearchIcon } from "@/components/ui/icons";
-import { getCatalogProducts } from "@/lib/catalog";
+import { getCategorySummaries, getCatalogProducts } from "@/lib/catalog";
 import { getGuides, getPosts } from "@/lib/content";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { isDemoMode } from "@/lib/env";
@@ -31,6 +31,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   const q = Array.isArray(params.q) ? params.q[0] : params.q;
   const query = (q ?? "").trim();
   const products = await getCatalogProducts();
+  const categories = await getCategorySummaries();
   const guides = getGuides();
   const posts = getPosts();
   const needle = normalise(query);
@@ -120,9 +121,9 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                 Try a broader term, or browse the four primary rooms below.
               </p>
               <div className="flex flex-wrap justify-center gap-2">
-                {["kitchen", "electronics", "home", "fitness"].map((slug) => (
+                {categories.map(({slug, name}) => (
                   <Link key={slug} href={`/category/${slug}`} className="chip">
-                    {slug}
+                    {name}
                   </Link>
                 ))}
               </div>
@@ -192,20 +193,19 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
           <div className="container-page">
             <SectionHeader kicker="Browse instead" title="Start with a room." />
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {["kitchen", "electronics", "home", "fitness"].map((slug) => (
+              {categories.map(({slug, name}) => (
                 <Link
                   key={slug}
                   href={`/category/${slug}`}
                   className="surface flex items-center justify-between p-5 transition-colors hover:border-accent"
                 >
-                  <span className="font-display text-lg font-semibold capitalize">{slug}</span>
+                  <span className="font-display text-lg font-semibold capitalize">{name}</span>
                   <span className="text-xs text-muted">Explore →</span>
                 </Link>
               ))}
             </div>
             <p className="mt-4 text-xs text-muted">
-              Searching for a category that does not exist yet? New Sheet-driven
-              rooms appear automatically after a sync.
+              Try a product name, a colour or a material such as velvet.
             </p>
           </div>
         </section>
