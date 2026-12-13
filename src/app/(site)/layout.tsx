@@ -1,10 +1,10 @@
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { GoogleAnalytics } from "@/components/analytics/google-analytics";
-import { getPrimaryCategoryDefinitions, getTheme } from "@/lib/themes/registry";
+import { getTheme } from "@/lib/themes/registry";
 import { getPublicConfig } from "@/lib/settings";
 import type { NavCategory } from "@/lib/site";
-import type { PrimaryCategorySlug } from "@/types/theme";
+import { getCategorySummaries } from "@/lib/catalog";
 
 // The site shell reads owner-managed analytics settings and every catalogue
 // page reads D1. Rendering at request time keeps deployed HTML in sync with the
@@ -12,13 +12,13 @@ import type { PrimaryCategorySlug } from "@/types/theme";
 export const dynamic = "force-dynamic";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const categories: NavCategory[] = getPrimaryCategoryDefinitions().map((definition) => {
+  const categories: NavCategory[] = (await getCategorySummaries()).map((definition) => {
     const theme = getTheme(definition.themeId);
     return {
-      slug: definition.slug as PrimaryCategorySlug,
+      slug: definition.slug,
       name: definition.name,
       tagline: definition.tagline,
-      navDescription: theme.navDescription,
+      navDescription: definition.tagline,
       accent: theme.palette.accent,
       background: theme.palette.bg,
       text: theme.palette.textPrimary,
@@ -39,7 +39,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <main id="main" className="flex-1">
         {children}
       </main>
-      <SiteFooter />
+      <SiteFooter categories={categories} />
       <GoogleAnalytics
         measurementId={config.ga4MeasurementId}
         enabled={config.analyticsEnabled}
