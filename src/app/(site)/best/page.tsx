@@ -14,9 +14,9 @@ import { isDemoMode } from "@/lib/env";
 export const metadata: Metadata = buildMetadata({
   title: "Buying Guides — Criteria First, Products Second",
   description:
-    "Trestify buying guides explain the criteria behind a category before recommending a product. Kitchen tools, desk hardware, home objects, and training gear, researched without scraped prices or ratings.",
+    "Trestify buying guides explain the criteria behind a category before recommending a product. Compare cuts, materials and details before you order.",
   path: "/best",
-  keywords: ["buying guides", "product research", "kitchen buying guide", "home buying guide"],
+  keywords: ["buying guides", "product research", "fashion buying guide", "accessories"],
 });
 
 export default async function GuidesIndexPage() {
