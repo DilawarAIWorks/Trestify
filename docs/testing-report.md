@@ -82,3 +82,22 @@ Do not present Trestify as production-ready until:
 - the admin auth and redirect checks pass on the deployed Worker,
 - `DEMO_MODE` is false,
 - Search Console and Amazon Associates requirements are reviewed by the owner.
+
+## Vercel production checks on 13 December 2026
+
+The live deployment of 2a7c5ff at https://trestify-store.vercel.app supersedes the earlier Cloudflare deployment plan. All 22 product pages had a heading, a loaded product image, the affiliate disclosure and a sponsored link matching the product slug. Checks stopped before outbound navigation. The catalogue had no horizontal overflow at 375, 768 and 1440 pixels. Category filters returned 11 beauty products, 10 fashion items and one electronics item. A search for velvet in Fashion returned one result.
+
+The local suite passed 64 tests. These checks do not measure field Core Web Vitals or verify Amazon inventory. Admin persistence on Vercel still requires durable storage.
+
+## December 13 catalogue and browser follow-up
+
+[Actions run 4](https://github.com/DilawarAIWorks/Trestify/actions/runs/49124908937) refreshed the Google catalogue successfully. The 25 published Pin entries represent 24 distinct ASINs. The wine red dress has both an image Pin and a video Pin. Both newly added products had 1600 × 1200 images and matching outbound links in production. The contact page, privacy page and footer displayed the configured public email.
+
+[PageSpeed report](https://pagespeed.web.dev/analysis/https-trestify-store-vercel-app/o2h4rn5db5jrl7ykpyuagj?form_factor=mobile) before tuning, Lighthouse 13.7.0. Both devices scored 100 for accessibility, best practices and SEO.
+
+| Device | Performance | FCP | LCP | Blocking time | CLS |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Mobile | 88 | 1.7 s | 3.5 s | 10 ms | 0.019 |
+| Desktop | 98 | 0.5 s | 0.9 s | 40 ms | 0.016 |
+
+Real-user metrics were unavailable. Keyboard testing verified the skip link, Shop menu and Ctrl+K. Escape lost focus during dismissal, prompting a focus restoration change. The animation scheduler passed nine local mocked checks for reduced motion, off-screen suspension, visibility, duplicate frames and disposal.

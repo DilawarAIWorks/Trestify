@@ -14,12 +14,12 @@
 
 | Field | Current Value |
 | :--- | :--- |
-| **Project Status** | Local build, tests and rendered demo catalogue checks passed. Production verification pending. |
+| **Project Status** | Live at https://trestify-store.vercel.app with 24 published products. GitHub main 2a7c5ff deployed via pull request 1. |
 | **Current Phase** | Phase 7–8 verification and deployment readiness |
 | **Last Completed Milestone** | M8.1 production build and Worker bundle verification. |
-| **Next Action** | Complete interactive accessibility and performance checks, configure production bindings and Google access, then verify a live sync and deployment. |
-| **Active Blockers** | Production D1 ID, domain, Google catalogue configuration and credentials, real affiliate tag, analytics configuration and deployment secrets require owner setup or verification. |
-| **Last Verified Build / Test** | 10 December 2026. TypeScript, lint and 62 tests passed. OpenNext generated the Worker. See docs/testing-report.md. |
+| **Next Action** | Verify keyboard and animation changes in production. Address persistent admin storage and monitor automatic sync runs. |
+| **Active Blockers** | Persistent analytics and admin settings storage on Vercel remains open. |
+| **Last Verified Build / Test** | 13 December 2026 PKT. 64 tests passed. Local production render checked 35 sitemap pages and 22 redirect destinations. Live checks confirmed all 22 product pages, images and disclosed links. |
 
 ---
 
@@ -60,7 +60,7 @@
 - [x] **M3.6 Category Theme 4 — Fitness (`/category/fitness`):** Apply `data-theme="fitness"` (**Tanker + Supreme**, contour shader, bold high-contrast CTAs).
 - [x] **M3.7 Individual Product Pages (`/products/[slug]`):** Inherit the parent category theme; render gallery, verified description, key features, grounded pros/cons, compliant `/out/[slug]` CTA (`rel="sponsored nofollow noopener"`), inline disclosure, and related items.
 - [x] **M3.8 Editorial & Legal Pages:** Build `/best/[slug]` buying guide template, `/blog/[slug]`, `/about`, `/contact`, `/privacy-policy`, and `/affiliate-disclosure`.
-- [ ] **M3.9 Verification Gate 3:** Verify mobile responsiveness (375px, 768px, 1440px), keyboard accessibility, contrast ratios, and `prefers-reduced-motion` across all themes. Static layout checks passed at all three widths. Keyboard, contrast and interactive motion checks remain open.
+- [ ] **M3.9 Verification Gate 3:** Verify mobile responsiveness (375px, 768px, 1440px), keyboard accessibility, contrast ratios, and `prefers-reduced-motion` across all themes. Layout checks passed at all three widths. Lighthouse homepage accessibility scored 100. Complete manual theme checks.
 
 ---
 
@@ -94,7 +94,7 @@
 ## Phase 7 — End-to-End Testing & Quality Assurance
 - [x] **M7.1 Automated Test Suite:** 62 tests passed across 13 files. Rendered sitemap checks also passed.
 - [x] **M7.2 Error & Resilience Testing:** Mocked Sheets rate limiting preserved the catalogue and a Drive outage produced placeholders.
-- [ ] **M7.3 Performance & Lighthouse Check:** Verify production bundle size, shader off-screen pausing, mobile responsiveness, and Core Web Vitals targets. **BLOCKED.**
+- [ ] **M7.3 Performance & Lighthouse Check:** Verify production bundle size, shader off-screen pausing, mobile responsiveness, and Core Web Vitals targets. Mobile LCP measured 3.5 seconds before tuning. Field data unavailable.
 - [x] **M7.4 Testing Report:** Updated docs/testing-report.md with actual results and pending checks.
 
 ---
@@ -108,7 +108,7 @@
   - `docs/seo-and-analytics-setup.md` (Google Search Console, sitemap submission, GA4)
   - `docs/ai-automation-roadmap.md` (future Gemini/Claude content & Sheets staging pipeline)
   - `docs/testing-report.md` (test inventory and pending verification)
-- [ ] **M8.3 Final Handoff:** Mark project ready for live credential injection and production deployment. **BLOCKED:** requires passing verification gates, real credentials, and a deployed smoke test.
+- [ ] **M8.3 Final Handoff:** Production runs on Vercel. Google sync and contact settings verified. Performance and persistent analytics remain open.
 
 ---
 
@@ -126,3 +126,11 @@
 | 2026-12-10 | M6.1–M6.3 Compliance and AI | Implemented | `src/lib/compliance.ts`, `src/app/admin/(dashboard)/compliance/page.tsx`, `src/app/admin/(dashboard)/settings/page.tsx`, `src/lib/ai/provider.ts` | Gate 6 blocked | Manual compliance audit pending |
 | 2026-12-10 | M7.1 tests and M8.2 docs | Written | `src/**/*.test.ts`, `vitest.config.ts`, `src/test/server-only.ts`, `README.md`, `docs/google-cloud-setup.md`, `docs/deployment-cloudflare.md`, `docs/seo-and-analytics-setup.md`, `docs/ai-automation-roadmap.md`, `docs/testing-report.md` | Not executed | Run `npm install && npm run typecheck && npm run test && npm run build` first |
 | 2026-12-10 | Local release verification | Passed | Sync engine, redirect handler, tests and storefront audit | 62 tests, typecheck, lint, production bundle, 35 sitemap routes and 32 affiliate links | Interactive QA, Lighthouse, live Google sync and deployed smoke tests remain open |
+
+| 2026-12-12 | Vercel catalogue recovery | Local verification passed | Vercel adapter, bundled products, navigation and editorial pages | 64 tests, 35 pages, 24 CTA links and 22 redirect destinations | Live demo still needs replacement. Verify scheduled refresh after deployment. |
+
+| 2026-12-13 | Vercel production | Live | GitHub main 2a7c5ff | 22 products, 3 category filters, keyword search and 3 catalogue widths verified | TRESTIFY_URL set in Actions. Verify CRON_SECRET and contact address. |
+
+| 2026-12-13 | Production refresh | Passed | Vercel HAcGg6rq9 and GitHub Actions run 49124280571 | Public email verified on Contact, Privacy and homepage. Manual dispatch of the daily sync succeeded. 22 unique products and 22 Google image routes after refresh. | Scheduled at 06:00 UTC. First automatic run after setup not yet observed. |
+
+| 2026-12-13 | Published Pin reconciliation | Live | Google Sheets, Drive and Actions #4 | 24 unique products from 25 published Pin records. Both missing variants verified on Amazon, published and checked live. | Keep the snapshot aligned with the Sheet. |
