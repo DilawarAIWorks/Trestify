@@ -72,10 +72,6 @@ export function ShaderBackdrop({
     if (!context) return;
 
     const reduceQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (reduceQuery.matches) {
-      canvas.dataset.ready = "false";
-      return;
-    }
 
     const palette = colors.length > 0 ? colors : ["#e8e0d2", "#dce5f5"];
     const blobs: Blob[] = palette.slice(0, 4).map((color, index) => ({
@@ -92,9 +88,9 @@ export function ShaderBackdrop({
     let height = 0;
     let dpr = 1;
     let frame = 0;
-    let running = true;
-    let visible = true;
-    let start = performance.now();
+    let running = false;
+    let visible = false;
+    const start = performance.now();
 
     const resize = () => {
       const rect = shell.getBoundingClientRect();
@@ -215,58 +211,45 @@ export function ShaderBackdrop({
       frame = window.requestAnimationFrame(render);
     };
 
-    resize();
-    frame = window.requestAnimationFrame(render);
-    const readyTimer = window.setTimeout(() => {
+    const updateMotion = () => {
+      const reduced = reduceQuery.matches || intensity === 0;
+      if (reduced) canvas.dataset.ready = "false";
+      const active = visible && !document.hidden && !reduced;
+      if (active === running) return;
+      running = active;
+      if (!active) {
+        window.cancelAnimationFrame(frame);
+        return;
+      }
+      resize();
+      frame = window.requestAnimationFrame(render);
       canvas.dataset.ready = "true";
-    }, 60);
+    };
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        visible = entries.some((entry) => entry.isIntersecting);
-      },
-      { rootMargin: "120px", threshold: 0.01 },
-    );
+    const observer = new IntersectionObserver((entries) => {
+      visible = entries.some(entry => entry.isIntersecting);
+      updateMotion();
+    });
     observer.observe(shell);
 
     const onResize = () => {
-      resize();
-    };
-    const onVisibility = () => {
-      if (document.hidden) {
-        running = false;
-        window.cancelAnimationFrame(frame);
-      } else if (!running) {
-        running = true;
-        start = performance.now();
-        frame = window.requestAnimationFrame(render);
-      }
-    };
-    const onReduceChange = () => {
-      if (reduceQuery.matches) {
-        canvas.dataset.ready = "false";
-        window.cancelAnimationFrame(frame);
-      } else {
-        running = true;
-        frame = window.requestAnimationFrame(render);
-      }
+      if (running) resize();
     };
 
     window.addEventListener("resize", onResize, { passive: true });
-    document.addEventListener("visibilitychange", onVisibility);
+    document.addEventListener("visibilitychange", updateMotion);
     if (typeof reduceQuery.addEventListener === "function") {
-      reduceQuery.addEventListener("change", onReduceChange);
+      reduceQuery.addEventListener("change", updateMotion);
     }
 
     return () => {
       running = false;
       window.cancelAnimationFrame(frame);
-      window.clearTimeout(readyTimer);
       observer.disconnect();
       window.removeEventListener("resize", onResize);
-      document.removeEventListener("visibilitychange", onVisibility);
+      document.removeEventListener("visibilitychange", updateMotion);
       if (typeof reduceQuery.removeEventListener === "function") {
-        reduceQuery.removeEventListener("change", onReduceChange);
+        reduceQuery.removeEventListener("change", updateMotion);
       }
     };
   }, [variant, base, colors, intensity]);
