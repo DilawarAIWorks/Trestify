@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ProductImage } from "@/components/product/product-image";
 import { ShaderBackdrop } from "@/components/visual/shader-backdrop";
 import { ThemePreviewCard } from "@/components/category/theme-preview-card";
 import { ProductCard } from "@/components/product/product-card";
@@ -18,7 +19,6 @@ import { getTheme, THEMES } from "@/lib/themes/registry";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { organizationJsonLd, websiteJsonLd } from "@/lib/seo/jsonld";
 import { isDemoMode } from "@/lib/env";
-import { formatDate } from "@/lib/utils";
 import type { Guide } from "@/types/content";
 import type { Product } from "@/types/product";
 
@@ -80,8 +80,7 @@ export default async function HomePage() {
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <p className="kicker">Independent product research</p>
             <p className="mono-note">
-              Catalogue reviewed{" "}
-              {products[0] ? formatDate(products[0].syncedAt, { month: "short", day: "numeric" }) : "on a human timescale"}
+              Our picks link to Amazon. We may earn a commission on qualifying purchases.
             </p>
           </div>
 
@@ -114,7 +113,7 @@ export default async function HomePage() {
                 </li>
                 <li className="flex items-center gap-1.5">
                   <ShieldIcon className="h-3.5 w-3.5 text-accent" />
-                  Human-reviewed notes
+                  Size and shade checks
                 </li>
               </ul>
               {isDemoMode() ? (
@@ -128,11 +127,10 @@ export default async function HomePage() {
               <div className="hero-glass relative overflow-hidden rounded-[1.4rem] p-3 shadow-[var(--shadow-card)]">
                 <Link href={`/products/${heroProduct.slug}`} className="group block">
                   <div className="relative aspect-[4/3] overflow-hidden rounded-[1rem] bg-accent-soft">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      fetchPriority="high"
+                    <ProductImage
+                      priority sizes="(min-width: 1280px) 430px, (min-width: 1024px) 35vw, 92vw"
                       src={heroProduct.image}
-                      alt={heroProduct.name}
+                      alt={heroProduct.imageAlt || heroProduct.name}
                       className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                     />
                     <span className="absolute left-3 top-3 pill">Editor pick</span>
@@ -223,10 +221,7 @@ export default async function HomePage() {
             </div>
             <div className="space-y-4">
               <p className="body-copy">
-                Trestify exists to make one decision easier: which version of a
-                thing is worth living with. We start with the ordinary questions
-                — does it clean up quickly, does it survive repetition, can it be
-                repaired — and we write down what we find.
+                We compare the details that change a purchase, from the length of a skirt to the model number on a trimmer. Each note explains who might use it and where it falls short.
               </p>
               <p className="body-copy">
                 Affiliate revenue is disclosed, never hidden inside a score. We
@@ -264,11 +259,9 @@ export default async function HomePage() {
                 <article key={product.slug} className="group">
                   <Link href={`/products/${product.slug}`} className="block">
                     <div className="relative aspect-[4/3] overflow-hidden rounded-[calc(var(--radius-card)*0.7)] border border-line bg-accent-soft">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
+                      <ProductImage
                         src={product.image}
-                        alt={product.name}
-                        loading="lazy"
+                        alt={product.imageAlt || product.name}
                         className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
                       />
                     </div>

@@ -6,10 +6,8 @@ import { getPublicConfig } from "@/lib/settings";
 import type { NavCategory } from "@/lib/site";
 import { getCategorySummaries } from "@/lib/catalog";
 
-// The site shell reads owner-managed analytics settings and every catalogue
-// page reads D1. Rendering at request time keeps deployed HTML in sync with the
-// database instead of freezing build-time demo fixtures into the static output.
-export const dynamic = "force-dynamic";
+// No request cookies or location enter the shared storefront HTML.
+export const revalidate = 300;
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const categories: NavCategory[] = (await getCategorySummaries()).map((definition) => {
