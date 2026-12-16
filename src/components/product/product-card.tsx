@@ -1,16 +1,17 @@
 import Link from "next/link";
+import { ProductImage } from "@/components/product/product-image";
 import { ArrowUpRightIcon } from "@/components/ui/icons";
-import type { Product } from "@/types/product";
+import type { ProductCardData } from "@/types/product";
 import { truncate } from "@/lib/utils";
 
 interface ProductCardProps {
-  product: Product;
+  product: ProductCardData;
   priority?: boolean;
   compact?: boolean;
   demoMode?: boolean;
 }
 
-export function ProductCard({ product, compact = false, demoMode = false }: ProductCardProps) {
+export function ProductCard({ product, priority, compact = false, demoMode = false }: ProductCardProps) {
   return (
     <article className="card-product group">
       <Link
@@ -19,12 +20,10 @@ export function ProductCard({ product, compact = false, demoMode = false }: Prod
         aria-label={`${product.name} — read the full note`}
       >
         <div className={`card-media ${compact ? "media-square" : ""}`}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <ProductImage
             src={product.image}
-            alt={`${product.name}${product.brand ? ` by ${product.brand}` : ""}`}
-            loading="lazy"
-            decoding="async"
+            alt={product.imageAlt || product.name}
+            priority={priority}
             className="h-full w-full object-cover"
           />
           <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3">
@@ -69,7 +68,7 @@ export function ProductCard({ product, compact = false, demoMode = false }: Prod
               <span aria-hidden="true">·</span>
             </>
           ) : null}
-          <span>Researched, not scraped</span>
+          <span>View buying notes</span>
         </div>
       </div>
     </article>
