@@ -6,20 +6,14 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 const CATEGORIES = [
-  { name: "Kitchen", accent: "#B84A27", soft: "#F6E5D9" },
+  { name: "Fashion", accent: "#B84A27", soft: "#F6E5D9" },
   { name: "Electronics", accent: "#38BDF8", soft: "#0C1D33" },
-  { name: "Home", accent: "#5B6F5E", soft: "#E9EEE8" },
-  { name: "Fitness", accent: "#FF4D1A", soft: "#1B1F24" },
+  { name: "Beauty", accent: "#5B6F5E", soft: "#E9EEE8" },
 ];
 
 export default function OpenGraphImage() {
   const siteName = getSiteName();
-  let host = "trestify.com";
-  try {
-    host = new URL(getSiteUrl()).host;
-  } catch {
-    // keep the fallback label if the environment value is malformed
-  }
+  const host = new URL(getSiteUrl()).host;
   return new ImageResponse(
     (
       <div
@@ -136,8 +130,7 @@ export default function OpenGraphImage() {
               display: "flex",
             }}
           >
-            An editorial catalogue for the kitchen, the desk, the quiet corner,
-            and the training corner. No scraped prices. No paid rankings.
+            Fashion, beauty and electronics. Compare the details that matter before you buy.
           </div>
         </div>
 
@@ -161,7 +154,7 @@ export default function OpenGraphImage() {
                   borderRadius: "9999px",
                   background: category.soft,
                   color:
-                    category.name === "Electronics" || category.name === "Fitness"
+                    category.name === "Electronics"
                       ? "#F8FAFC"
                       : "#141413",
                   fontSize: "17px",

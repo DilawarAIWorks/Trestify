@@ -11,7 +11,7 @@
   --surface: #ffffff;
   --surface-elevated: #ffffff;
   --text-primary: #141413;
-  --text-muted: #5f5c55;
+  --text-muted: #45433f;
   --border: #e6e2d8;
   --accent: #1d4ed8;
   --accent-fg: #ffffff;
@@ -157,7 +157,7 @@ hr {
   --surface: #ffffff;
   --surface-elevated: #ffffff;
   --text-primary: #141413;
-  --text-muted: #5f5c55;
+  --text-muted: #45433f;
   --border: #e6e2d8;
   --accent: #1d4ed8;
   --accent-fg: #ffffff;
@@ -194,7 +194,7 @@ hr {
   --surface: #121622;
   --surface-elevated: #171d2c;
   --text-primary: #f1f5f9;
-  --text-muted: #94a3b8;
+  --text-muted: #c5cedc;
   --border: rgba(255, 255, 255, 0.1);
   --accent: #38bdf8;
   --accent-fg: #04121c;
@@ -249,9 +249,9 @@ hr {
   --surface: #ffffff;
   --surface-elevated: #fcfbf8;
   --text-primary: #1b1c1a;
-  --text-muted: #5e625b;
+  --text-muted: #454a44;
   --border: #e2dfd7;
-  --accent: #0f766e;
+  --accent: #0b625b;
   --accent-fg: #ffffff;
   --accent-2: #a16207;
   --accent-soft: #e7f1ef;
@@ -755,7 +755,7 @@ hr {
 
 .field-input::placeholder,
 .field-textarea::placeholder {
-  color: color-mix(in srgb, var(--text-muted) 75%, transparent);
+  color: color-mix(in srgb, var(--text-muted) 100%, transparent);
 }
 
 .field-input:focus,
@@ -1117,7 +1117,7 @@ hr {
   font-family: var(--font-display);
   font-size: clamp(3.4rem, 13vw, 12rem);
   font-weight: 600;
-  line-height: 0.82;
+  line-height: 1.25;
   letter-spacing: -0.04em;
   color: var(--text-primary);
   overflow: hidden;
@@ -1213,6 +1213,16 @@ hr {
   isolation: isolate;
   overflow: hidden;
   background: var(--bg);
+}
+
+[data-theme="electronics"] .pill {
+  background: var(--surface);
+}
+
+.hero-content h1,
+.card-title,
+.editorial-prose {
+  overflow-wrap: anywhere;
 }
 
 .hero-content {

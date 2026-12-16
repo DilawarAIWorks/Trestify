@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getCatalogProducts, getCategorySummaries } from "@/lib/catalog";
+import { slugify } from "@/lib/slug";
 import { getGuides, getPosts } from "@/lib/content";
 import { getSiteUrl, isDemoMode } from "@/lib/env";
 import { DEMO_PRODUCTS } from "@/lib/data/demo-products";
@@ -10,15 +11,13 @@ function absolute(path: string, base: string): string {
   return new URL(path.startsWith("/") ? path : `/${path}`, base).toString();
 }
 
-function safeDate(value: string | undefined | null, fallback: Date): Date {
-  if (!value) return fallback;
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? fallback : date;
+function latest(values: string[]): string | undefined {
+  return values.filter(value => Number.isFinite(Date.parse(value)))
+    .map(value => new Date(value).toISOString()).sort().at(-1);
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = getSiteUrl();
-  const now = new Date();
 
   let products = [] as Awaited<ReturnType<typeof getCatalogProducts>>;
   let categories = [] as Awaited<ReturnType<typeof getCategorySummaries>>;
@@ -34,29 +33,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const guides = getGuides();
   const posts = getPosts();
 
-  const latestProductDate = products
-    .map((product) => safeDate(product.lastUpdated, now))
-    .sort((a, b) => a.getTime() - b.getTime())
-    .at(-1);
-  const latestGuideDate = guides
-    .map((guide) => safeDate(guide.updatedAt, now))
-    .sort((a, b) => a.getTime() - b.getTime())
-    .at(-1);
-  const latestPostDate = posts
-    .map((post) => safeDate(post.updatedAt, now))
-    .sort((a, b) => a.getTime() - b.getTime())
-    .at(-1);
+  const latestProductDate = latest(products.map(p => p.lastUpdated));
+  const latestGuideDate = latest(guides.map(g => g.updatedAt));
+  const latestPostDate = latest(posts.map(p => p.updatedAt));
 
   const coreRoutes: MetadataRoute.Sitemap = [
     {
       url: absolute("/", base),
-      lastModified: latestProductDate ?? now,
+      lastModified: latest([latestProductDate, latestGuideDate, latestPostDate].filter((v): v is string => !!v)),
       changeFrequency: "weekly",
       priority: 1,
     },
     {
       url: absolute("/products", base),
-      lastModified: latestProductDate ?? now,
+      lastModified: latestProductDate,
       changeFrequency: "weekly",
       priority: 0.9,
     },
@@ -65,7 +55,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (guides.length > 0) {
     coreRoutes.push({
       url: absolute("/best", base),
-      lastModified: latestGuideDate ?? now,
+      lastModified: latestGuideDate,
       changeFrequency: "weekly",
       priority: 0.8,
     });
@@ -73,7 +63,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (posts.length > 0) {
     coreRoutes.push({
       url: absolute("/blog", base),
-      lastModified: latestPostDate ?? now,
+      lastModified: latestPostDate,
       changeFrequency: "weekly",
       priority: 0.6,
     });
@@ -82,25 +72,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   coreRoutes.push(
     {
       url: absolute("/about", base),
-      lastModified: now,
+      lastModified: "2026-12-16",
       changeFrequency: "monthly",
       priority: 0.5,
     },
     {
       url: absolute("/contact", base),
-      lastModified: now,
+      lastModified: "2026-12-16",
       changeFrequency: "yearly",
       priority: 0.3,
     },
     {
       url: absolute("/affiliate-disclosure", base),
-      lastModified: now,
+      lastModified: "2026-12-16",
       changeFrequency: "yearly",
       priority: 0.3,
     },
     {
       url: absolute("/privacy-policy", base),
-      lastModified: now,
+      lastModified: "2026-12-16",
       changeFrequency: "yearly",
       priority: 0.3,
     },
@@ -108,28 +98,28 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const categoryRoutes: MetadataRoute.Sitemap = categories.map((category) => ({
     url: absolute(`/category/${category.slug}`, base),
-    lastModified: latestProductDate ?? now,
+    lastModified: latest(products.filter(p => slugify(p.category) === category.slug).map(p => p.lastUpdated)),
     changeFrequency: "weekly",
-    priority: category.primary ? 0.8 : 0.6,
+    priority: category.count >= 5 ? 0.8 : category.count >= 2 ? 0.6 : 0.4,
   }));
 
   const productRoutes: MetadataRoute.Sitemap = products.map((product) => ({
     url: absolute(`/products/${product.slug}`, base),
-    lastModified: safeDate(product.lastUpdated, now),
+    lastModified: latest([product.lastUpdated]),
     changeFrequency: "monthly",
     priority: product.featured ? 0.8 : 0.7,
   }));
 
   const guideRoutes: MetadataRoute.Sitemap = guides.map((guide) => ({
     url: absolute(`/best/${guide.slug}`, base),
-    lastModified: safeDate(guide.updatedAt, now),
+    lastModified: latest([guide.updatedAt]),
     changeFrequency: "monthly",
     priority: 0.7,
   }));
 
   const postRoutes: MetadataRoute.Sitemap = posts.map((post) => ({
     url: absolute(`/blog/${post.slug}`, base),
-    lastModified: safeDate(post.updatedAt, now),
+    lastModified: latest([post.updatedAt]),
     changeFrequency: "monthly",
     priority: 0.6,
   }));
