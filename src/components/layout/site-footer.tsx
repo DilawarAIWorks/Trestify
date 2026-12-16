@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/ui/logo";
-import { FOOTER_GROUPS, SITE_DISCLOSURE } from "@/lib/site";
+import { FOOTER_GROUPS, SITE_DISCLOSURE, PINTEREST } from "@/lib/site";
 import { getContactEmail, getSiteName } from "@/lib/env";
 
 export function SiteFooter({ categories }: { categories: { slug: string; name: string }[] }) {
@@ -17,12 +17,12 @@ export function SiteFooter({ categories }: { categories: { slug: string; name: s
             <p className="mt-4 text-sm leading-relaxed text-muted">
               Explore everyday finds by category, compare the details and check the exact variant before you buy.
             </p>
-            <p className="mt-4 text-xs text-muted">
-              Editorial questions:{" "}
-              <a href={`mailto:${email}`} className="link-accent">
-                {email}
-              </a>
-            </p>
+            <div className="mt-4 flex flex-wrap gap-3 text-sm">
+              {email && <a href={`mailto:${email}`} className="link-accent break-all">{email}</a>}
+              <a className="link-accent" href={PINTEREST}>Pinterest</a>
+              {process.env.NEWSLETTER_URL?.startsWith("https://") &&
+                <a className="link-accent" href={process.env.NEWSLETTER_URL}>Newsletter</a>}
+            </div>
           </div>
 
           {FOOTER_GROUPS.map((group) => (
@@ -46,7 +46,7 @@ export function SiteFooter({ categories }: { categories: { slug: string; name: s
             <strong>Amazon Associates disclosure.</strong> {SITE_DISCLOSURE} As
             an affiliate, {siteName} earns from qualifying purchases made through
             outbound links on this site. This never changes the price you pay.
-            We do not display Amazon prices, ratings, or availability, and we
+            Check Amazon for current prices and availability. We
             never accept payment for a ranking. Read the full{" "}
             <Link href="/affiliate-disclosure" className="link-accent">
               affiliate disclosure
