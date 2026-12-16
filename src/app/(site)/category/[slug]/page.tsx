@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { ProductImage } from "@/components/product/product-image";
+import MissingPage from "../../not-found";
 import { ShaderBackdrop } from "@/components/visual/shader-backdrop";
 import { Breadcrumbs } from "@/components/navigation/breadcrumbs";
 import { CategoryGrid } from "@/components/category/category-grid";
@@ -10,11 +11,11 @@ import { Reveal } from "@/components/ui/reveal";
 import { JsonLd } from "@/components/seo/json-ld";
 import { DemoCatalogNote, AffiliateDisclosure } from "@/components/ui/disclosure";
 import { ArrowRightIcon, SparkIcon } from "@/components/ui/icons";
-import { getProductsByCategorySlug } from "@/lib/catalog";
+import { getProductsByCategorySlug, toProductCard } from "@/lib/catalog";
 import { getGuidesForCategory } from "@/lib/content";
 import { getCategoryDefinition, getTheme } from "@/lib/themes/registry";
 import { buildMetadata } from "@/lib/seo/metadata";
-import { breadcrumbJsonLd } from "@/lib/seo/jsonld";
+import { breadcrumbJsonLd, itemListJsonLd } from "@/lib/seo/jsonld";
 import { isDemoMode } from "@/lib/env";
 import { formatDate } from "@/lib/utils";
 
@@ -22,10 +23,15 @@ interface CategoryPageProps {
   params: Promise<{ slug: string }>;
 }
 
+// Generate each public path on first request, then use the layout's ISR interval.
+export function generateStaticParams() {
+  return [];
+}
+
 export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
   const { slug } = await params;
   const definition = getCategoryDefinition(slug);
-  if (!definition) {
+  if (!definition || !(await getProductsByCategorySlug(slug)).length) {
     return buildMetadata({
       title: "Category not found",
       description: "This category does not exist in the Trestify catalogue.",
@@ -40,7 +46,6 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
     keywords: [
       definition.name.toLowerCase(),
       `${definition.name.toLowerCase()} buying guide`,
-      ...definition.subcategories.map((subcategory) => subcategory.toLowerCase()),
     ],
   });
 }
@@ -48,18 +53,18 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
 export default async function CategoryPage({ params }: CategoryPageProps) {
   const { slug } = await params;
   const definition = getCategoryDefinition(slug);
-  if (!definition) notFound();
+  if (!definition) return <MissingPage />;
 
   const [products, guides] = await Promise.all([
     getProductsByCategorySlug(definition.slug),
     Promise.resolve(getGuidesForCategory(definition.slug)),
   ]);
 
+  if (!products.length) return <MissingPage />;
   const theme = getTheme(definition.themeId);
   const featured = products.filter((product) => product.featured).slice(0, 3);
   const subcategories = Array.from(
     new Set([
-      ...definition.subcategories,
       ...products
         .map((product) => product.subcategory)
         .filter((value): value is string => Boolean(value)),
@@ -75,6 +80,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
 
   return (
     <div data-theme={theme.id} className="bg-bg text-ink">
+      <JsonLd data={itemListJsonLd(products)} />
       <JsonLd
         data={breadcrumbJsonLd([
           { name: "Home", path: "/" },
@@ -126,9 +132,9 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                 <p className="mt-1 font-display text-2xl font-semibold">{products.length}</p>
               </div>
               <div>
-                <p className="stat-label">Subcategories</p>
+                <p className="stat-label">Buying guides</p>
                 <p className="mt-1 font-display text-2xl font-semibold">
-                  {definition.subcategories.length || subcategories.length}
+                  {guides.length}
                 </p>
               </div>
               <div>
@@ -140,8 +146,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                 </p>
               </div>
               <p className="col-span-3 border-t border-line pt-3 text-xs leading-relaxed text-muted">
-                {definition.tagline} Every note is written by a human, and every
-                affiliate link is disclosed at the point of use.
+                See the exact variant and buying notes for each pick.
               </p>
             </div>
           </div>
@@ -183,11 +188,10 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                   <article className="surface-elevated h-full p-2">
                     <Link href={`/products/${product.slug}`} className="group block">
                       <div className="relative aspect-[16/10] overflow-hidden rounded-[calc(var(--radius-card)*0.7)] bg-accent-soft">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
+                        <ProductImage
+                          sizes="(min-width: 1280px) 410px, (min-width: 1024px) 31vw, (min-width: 640px) 47vw, 92vw"
                           src={product.image}
-                          alt={product.name}
-                          loading="lazy"
+                          alt={product.imageAlt || product.name}
                           className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                         />
                       </div>
@@ -221,10 +225,10 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
           <SectionHeader
             kicker="The full shelf"
             title={`Every ${definition.name.toLowerCase()} piece, in one place.`}
-            description="Filter by subcategory to narrow the edit. Prices and availability live on Amazon, not here."
+            description={subcategories.length ? "Filter by subcategory to narrow the selection." : undefined}
           />
           <CategoryGrid
-            products={products}
+            products={products.map(toProductCard)}
             subcategories={subcategories}
             demoMode={isDemoMode()}
           />
