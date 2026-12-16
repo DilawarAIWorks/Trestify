@@ -1,4 +1,5 @@
 import "server-only";
+import { applyProductNote } from "@/lib/product-notes";
 import { cache } from "react";
 import { getStore } from "@/lib/db";
 import { isDemoMode } from "@/lib/env";
@@ -9,7 +10,7 @@ import {
   getThemeIdForCategory,
 } from "@/lib/themes/registry";
 import { slugify } from "@/lib/slug";
-import type { CategorySummary, Product } from "@/types/product";
+import type { CategorySummary, Product, ProductCardData } from "@/types/product";
 
 /**
  * Catalog resolution rule:
@@ -31,7 +32,7 @@ async function loadCatalog(): Promise<Product[]> {
 
 export const getCatalogProducts = cache(async (): Promise<Product[]> => {
   const products = await loadCatalog();
-  return [...products].sort((a, b) => {
+  return products.map(applyProductNote).sort((a, b) => {
     if (a.featured !== b.featured) return a.featured ? -1 : 1;
     return b.lastUpdated.localeCompare(a.lastUpdated);
   });
@@ -47,6 +48,14 @@ export const getAdminProducts = cache(async (): Promise<Product[]> => {
   }
   return isDemoMode() ? DEMO_PRODUCTS : [];
 });
+
+// Only serialize fields used by client-side cards and filters.
+export function toProductCard(product: Product): ProductCardData {
+  const { slug, name, brand, category, subcategory, description, image, imageAlt,
+    imageStatus, featured, lastUpdated, keywords, marketData } = product;
+  return { slug, name, brand, category, subcategory, description, image, imageAlt,
+    imageStatus, featured, lastUpdated, keywords, marketData };
+}
 
 export async function getProductBySlug(slug: string): Promise<Product | null> {
   const products = await getCatalogProducts();

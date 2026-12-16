@@ -9,8 +9,17 @@ export function isDemoMode(): boolean {
   return !["false", "0", "no", "off"].includes(value.toLowerCase());
 }
 
-export function getSiteUrl(): string {
-  return (process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL ? "https://trestify-store.vercel.app" : "http://localhost:3000")).replace(/\/$/, "");
+export { getSiteUrl, absoluteUrl } from "./origin";
+
+export function getEditor() {
+  const name = process.env.EDITOR_NAME?.trim();
+  return {
+    name: name || getSiteName() + " Editorial",
+    location: name && process.env.EDITOR_LOCATION,
+    photo: name && /^\/[\w/-]+\.(webp|png|jpe?g)$/i.test(process.env.EDITOR_PHOTO || "")
+      ? process.env.EDITOR_PHOTO : undefined,
+    type: name ? "Person" : "Organization",
+  };
 }
 
 export function getSiteName(): string {
@@ -18,7 +27,8 @@ export function getSiteName(): string {
 }
 
 export function getContactEmail(): string {
-  return process.env.NEXT_PUBLIC_CONTACT_EMAIL || "hello@trestify.example";
+  const email = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim();
+  return email && !email.endsWith(".example") ? email : "";
 }
 
 export function getAmazonTag(): string {

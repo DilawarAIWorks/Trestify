@@ -65,7 +65,7 @@ export function parseStoredSettings(raw: Record<string, string>): StoredSettings
       raw.retentionDays !== undefined
         ? Math.min(730, Math.max(7, Number(raw.retentionDays) || defaults.retentionDays))
         : defaults.retentionDays,
-    amazonTag: raw.amazonTag || defaults.amazonTag,
+    amazonTag: defaults.amazonTag,
     promotionalProperties: parseProperties(raw.promotionalProperties),
     privacyContactEmail: raw.privacyContactEmail || defaults.privacyContactEmail,
   };
@@ -92,7 +92,7 @@ export async function saveStoredSettings(
     ga4MeasurementId: next.ga4MeasurementId,
     analyticsEnabled: String(next.analyticsEnabled),
     retentionDays: String(next.retentionDays),
-    amazonTag: next.amazonTag,
+    amazonTag: getAmazonTag(),
     promotionalProperties: JSON.stringify(next.promotionalProperties),
     privacyContactEmail: next.privacyContactEmail,
   });
