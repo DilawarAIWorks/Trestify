@@ -50,15 +50,11 @@ export default function AffiliateDisclosurePage() {
               are ordered, or what the editorial note says.
             </p>
 
-            <h2>How links are labelled</h2>
+            <h2>How links are labeled</h2>
             <p>
-              Every affiliate link is rendered with{" "}
-              <code>rel=&quot;sponsored nofollow noopener&quot;</code> and routes
-              through the tracked redirect at <code>/out/[slug]</code>. The
-              redirect looks up an allowlisted product, records an anonymous
-              outbound click, and sends the browser to the product&apos;s Amazon
-              URL. It does not append hidden tracking parameters beyond the
-              Associates tag configured by the site owner.
+              Amazon links show the destination marketplace and an affiliate disclosure.
+              Choosing a different marketplace can change the seller, shipping options
+              and available variants. With analytics consent we also count outbound clicks.
             </p>
             <p>
               Contextual disclosures appear near outbound buttons, inside buying
@@ -66,7 +62,7 @@ export default function AffiliateDisclosurePage() {
               terms page.
             </p>
 
-            <h2>What we do not display</h2>
+            <h2>What to check on Amazon</h2>
             <ul>
               <li>
                 <strong>Prices.</strong> Amazon is the authoritative source for
@@ -78,7 +74,7 @@ export default function AffiliateDisclosurePage() {
               </li>
               <li>
                 <strong>Ratings and reviews.</strong> Star ratings, review counts,
-                and review text belong to Amazon and are not reproduced.
+                and review text can change. Refer to Amazon for the latest figures.
               </li>
               <li>
                 <strong>Fabricated testing.</strong> We do not claim lab results,
@@ -107,7 +103,7 @@ export default function AffiliateDisclosurePage() {
 
             <h2>Questions</h2>
             <p>
-              If a link appears broken, mislabelled, or points somewhere
+              If a link appears broken, mislabeled, or points somewhere
               unexpected, please <Link href="/contact">contact the editorial desk</Link>.
               We would rather remove a link than have a reader land somewhere
               misleading.
