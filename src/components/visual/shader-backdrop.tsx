@@ -71,6 +71,7 @@ export function ShaderBackdrop({
     const context = canvas.getContext("2d");
     if (!context) return;
 
+    if (window.matchMedia("(max-width: 767px)").matches) return;
     const reduceQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const palette = colors.length > 0 ? colors : ["#e8e0d2", "#dce5f5"];
@@ -199,10 +200,12 @@ export function ShaderBackdrop({
       context.fillRect(0, 0, width, height);
     };
 
+    let lastFrame = -Infinity;
     const render = (timestamp: number) => {
       if (!running) return;
       const elapsed = timestamp - start;
-      if (visible && !reduceQuery.matches) {
+      if (visible && !reduceQuery.matches && timestamp - lastFrame >= 1000 / 30) {
+        lastFrame = timestamp;
         if (width === 0 || height === 0) resize();
         if (variant === "cobalt") drawGrid(elapsed * intensity);
         else if (variant === "contour") drawContour(elapsed * intensity);
