@@ -48,5 +48,6 @@ export interface Post {
   seoTitle: string;
   seoDescription: string;
   intro: string;
+  productSlugs?: string[];
   blocks: PostBlock[];
 }
