@@ -1,3 +1,5 @@
+import Image from "next/image";
+import { getEditor } from "@/lib/env";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/navigation/breadcrumbs";
@@ -20,11 +22,11 @@ export const metadata: Metadata = buildMetadata({
 const PRINCIPLES = [
   {
     title: "Use before praise",
-    body: "A product enters a guide because it solves a real problem in ordinary conditions. Where hands-on use is not possible, the note says so. We do not invent testing, certifications, or measurements.",
+    body: "A product enters a guide because it solves a real problem in ordinary conditions. Our notes compare listing details and brand directions. Unless stated, we have not tested the item in person. We do not invent testing, certifications, or measurements.",
   },
   {
     title: "No paid placement",
-    body: "Brands cannot pay to be included, reordered, or described more favourably. Affiliate commission is identical across products in a category, so it cannot tilt a ranking.",
+    body: "Brands cannot pay to be included, reordered, or described more favorably.",
   },
   {
     title: "Commercial data lives on Amazon",
@@ -38,6 +40,7 @@ const PRINCIPLES = [
 
 export default function AboutPage() {
   const theme = THEMES.global;
+  const editor = getEditor();
   return (
     <div className="bg-bg text-ink">
       <JsonLd data={organizationJsonLd()} />
@@ -116,7 +119,7 @@ export default function AboutPage() {
                 "We do not mirror Amazon prices, stock states, ratings, or review text.",
                 "We do not scrape product photography from listings.",
                 "We do not accept payment for a ranking, a badge, or a review.",
-                "We do not publish AI drafts without human review.",
+                "We distinguish styling illustrations from listing photography.",
                 "We do not use countdown timers or fabricated urgency.",
               ].map((item) => (
                 <li key={item} className="flex items-start gap-2.5">
@@ -127,10 +130,16 @@ export default function AboutPage() {
             </ul>
           </div>
           <div className="surface-elevated p-6">
+            <div className="mb-4 flex items-center gap-3">
+              {editor.photo && <Image className="rounded-full object-cover" alt={editor.name} src={editor.photo} width={72} height={72} />}
+              <div><h2 className="font-display text-xl font-semibold">{editor.name}</h2>
+                {editor.location && <p>{editor.location}</p>}
+              </div>
+            </div>
             <p className="kicker mb-3">How to read the site</p>
             <p className="text-sm leading-relaxed text-muted">
               A product page contains an editorial note, grounded pros and cons,
-              key features from the owner&apos;s product sheet, and a disclosed
+              verified variant details, and a disclosed
               outbound link. A buying guide contains criteria, picks, and an FAQ.
               The journal contains essays and field notes. None of these pages
               promises a price, a discount, or a rating.
@@ -156,9 +165,7 @@ export default function AboutPage() {
               <p className="kicker mb-2">A living document</p>
               <h2 className="text-2xl font-semibold">These standards can be checked.</h2>
               <p className="body-copy mt-1 max-w-2xl">
-                The catalogue&apos;s compliance checklist, sync diagnostics, and
-                affiliate-link attributes are visible inside the private admin
-                console. If something is wrong, tell us and we will correct it.
+                If a product link, size or ingredient looks wrong, send the page and the detail you noticed so we can check it.
               </p>
             </div>
             <Link href="/contact" className="btn btn-primary shrink-0">
