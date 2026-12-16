@@ -1,13 +1,23 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { readConsent, EVENT_NAME } from "./google-analytics";
 
 /**
  * Records one anonymous product-page view per browser session, per product.
  * The API hashes IP + UA with a daily-rotating secret and stores no raw values.
  */
 export function ViewTracker({ slug }: { slug: string }) {
+  const [allowed, setAllowed] = useState(false);
   useEffect(() => {
+    const update = () => setAllowed(readConsent() === "granted");
+    update();
+    window.addEventListener(EVENT_NAME, update);
+    return () => window.removeEventListener(EVENT_NAME, update);
+  }, []);
+
+  useEffect(() => {
+    if (!allowed) return;
     const key = `trestify.view.${slug}`;
     try {
       if (window.sessionStorage.getItem(key)) return;
@@ -33,7 +43,7 @@ export function ViewTracker({ slug }: { slug: string }) {
         // Analytics must never break the page.
       });
     return () => controller.abort();
-  }, [slug]);
+  }, [slug, allowed]);
 
   return null;
 }
