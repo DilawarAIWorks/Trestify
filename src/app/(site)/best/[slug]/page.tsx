@@ -1,5 +1,9 @@
+import { AffiliateCTA } from "@/components/product/affiliate-cta";
+import { getEditor } from "@/lib/env";
+import { slugify } from "@/lib/slug";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ProductImage } from "@/components/product/product-image";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/navigation/breadcrumbs";
 import { ShaderBackdrop } from "@/components/visual/shader-backdrop";
@@ -12,13 +16,18 @@ import { getCatalogProducts, getProductBySlug } from "@/lib/catalog";
 import { getGuideBySlug, getGuides } from "@/lib/content";
 import { getCategoryDefinition, getTheme } from "@/lib/themes/registry";
 import { buildMetadata } from "@/lib/seo/metadata";
-import { articleJsonLd, breadcrumbJsonLd } from "@/lib/seo/jsonld";
+import { articleJsonLd, breadcrumbJsonLd, faqJsonLd, itemListJsonLd } from "@/lib/seo/jsonld";
 import { SITE_DISCLOSURE } from "@/lib/site";
 import { formatDate } from "@/lib/utils";
 import type { Product } from "@/types/product";
 
 interface GuidePageProps {
   params: Promise<{ slug: string }>;
+}
+
+// Generate each public path on first request, then use the layout's ISR interval.
+export function generateStaticParams() {
+  return [];
 }
 
 export async function generateMetadata({ params }: GuidePageProps): Promise<Metadata> {
@@ -61,6 +70,8 @@ export default async function GuidePage({ params }: GuidePageProps) {
 
   return (
     <div data-theme={theme.id} className="bg-bg text-ink">
+      {picks.length > 0 && <JsonLd data={itemListJsonLd(picks)} />}
+      {guide.faq.length > 0 && <JsonLd data={faqJsonLd(guide.faq)} />}
       <JsonLd
         data={articleJsonLd({
           title: guide.title,
@@ -103,14 +114,15 @@ export default async function GuidePage({ params }: GuidePageProps) {
                 <span aria-hidden="true">·</span>
                 <span>{guide.readTime}</span>
                 <span aria-hidden="true">·</span>
-                <span>{picks.length} picks</span>
+                <span>{picks.length} {picks.length === 1 ? "pick" : "picks"}</span>
                 <span aria-hidden="true">·</span>
-                <span>Human-written</span>
+                <Link href="/about">{getEditor().name}</Link>
               </div>
             </div>
             <div className="hero-glass rounded-[1.2rem] p-5">
               <p className="field-label">In this guide</p>
               <ol className="space-y-2">
+                <li><a className="link-accent text-sm" href="#criteria">How to choose</a></li>
                 {picks.map((product, index) => (
                   <li key={product.slug}>
                     <a
@@ -124,15 +136,7 @@ export default async function GuidePage({ params }: GuidePageProps) {
                     </a>
                   </li>
                 ))}
-                <li>
-                  <a
-                    href="#criteria"
-                    className="flex items-baseline gap-2 border-t border-line pt-2 text-sm text-muted transition-colors hover:text-ink"
-                  >
-                    <span className="font-mono text-[0.65rem] text-accent">→</span>
-                    The criteria
-                  </a>
-                </li>
+                <li><a className="link-accent text-sm" href="#faq">Questions</a></li>
               </ol>
             </div>
           </div>
@@ -153,12 +157,31 @@ export default async function GuidePage({ params }: GuidePageProps) {
         </div>
       </section>
 
+      {/* Criteria ----------------------------------------------------- */}
+      <section id="criteria" className="section-tight scroll-mt-24 border-t border-line">
+        <div className="container-page">
+          <SectionHeader
+            kicker="How we judged"
+            title="How to choose"
+          />
+          <div className="grid gap-4 md:grid-cols-2">
+            {guide.criteria.map((criterion, index) => (
+              <div key={criterion.title} className="surface p-5">
+                <p className="font-mono text-xs text-accent">{String(index + 1).padStart(2, "0")}</p>
+                <h3 className="mt-2 font-display text-xl font-semibold">{criterion.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted">{criterion.body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Picks --------------------------------------------------------- */}
       <section className="section-tight border-t border-line">
         <div className="container-page">
           <SectionHeader
             kicker="The picks"
-            title="What survived the criteria."
+            title="Product notes"
             description="Each pick links to a full editorial note. Prices and availability live on Amazon."
           />
           <div className="space-y-6">
@@ -172,12 +195,11 @@ export default async function GuidePage({ params }: GuidePageProps) {
                   href={`/products/${product.slug}`}
                   className="relative block aspect-[16/11] overflow-hidden bg-accent-soft md:aspect-auto md:h-full"
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <ProductImage
+                    sizes="(min-width: 1280px) 560px, (min-width: 768px) 45vw, 92vw"
                     src={product.image}
-                    alt={product.name}
-                    loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-700 hover:scale-[1.03]"
+                    alt={product.imageAlt || product.name}
+                    className="absolute inset-0 h-full w-full object-contain transition-transform duration-700 hover:scale-[1.03]"
                   />
                   <span className="absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-surface/90 font-display text-sm font-semibold text-ink backdrop-blur">
                     {String(index + 1).padStart(2, "0")}
@@ -212,14 +234,7 @@ export default async function GuidePage({ params }: GuidePageProps) {
                     <Link href={`/products/${product.slug}`} className="btn btn-primary btn-sm">
                       Read the full note
                     </Link>
-                    <a
-                      href={`/out/${product.slug}`}
-                      rel="sponsored nofollow noopener"
-                      className="link-accent text-xs"
-                      data-affiliate-link="true"
-                    >
-                      View on Amazon
-                    </a>
+                    <AffiliateCTA product={product} />
                   </div>
                 </div>
               </article>
@@ -228,31 +243,11 @@ export default async function GuidePage({ params }: GuidePageProps) {
         </div>
       </section>
 
-      {/* Criteria ----------------------------------------------------- */}
-      <section id="criteria" className="section-tight scroll-mt-24 border-t border-line">
-        <div className="container-page">
-          <SectionHeader
-            kicker="How we judged"
-            title="The criteria behind the picks."
-            description="These are the questions we return to before a product earns a note. They apply across the whole catalogue."
-          />
-          <div className="grid gap-4 md:grid-cols-2">
-            {guide.criteria.map((criterion, index) => (
-              <div key={criterion.title} className="surface p-5">
-                <p className="font-mono text-xs text-accent">{String(index + 1).padStart(2, "0")}</p>
-                <h3 className="mt-2 font-display text-xl font-semibold">{criterion.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted">{criterion.body}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* FAQ ---------------------------------------------------------- */}
       {guide.faq.length > 0 ? (
-        <section className="section-tight border-t border-line">
+        <section id="faq" className="section-tight scroll-mt-24 border-t border-line">
           <div className="container-prose">
-            <p className="kicker mb-4">Questions</p>
+            <h2 className="kicker mb-4">Questions</h2>
             <div className="divide-y divide-line border-y border-line">
               {guide.faq.map((item) => (
                 <details key={item.question} className="group py-4">
@@ -325,9 +320,10 @@ export default async function GuidePage({ params }: GuidePageProps) {
                 the catalogue, the note is updated or removed.
               </p>
             </div>
+            {allProducts.some(p => slugify(p.category) === guide.categorySlug) &&
             <Link href={`/category/${guide.categorySlug}`} className="btn btn-ghost">
               Explore {guide.category}
-            </Link>
+            </Link>}
           </div>
         </div>
       </section>
