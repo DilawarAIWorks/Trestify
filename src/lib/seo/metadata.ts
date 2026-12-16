@@ -5,6 +5,7 @@ interface MetadataInput {
   title: string;
   description: string;
   path: string;
+  productImage?: string;
   keywords?: string[];
   noindex?: boolean;
   type?: "website" | "article";
@@ -18,6 +19,7 @@ export function buildMetadata({
   description,
   path,
   keywords,
+  productImage,
   noindex = false,
   type = "website",
   publishedTime,
@@ -27,11 +29,11 @@ export function buildMetadata({
   const siteName = getSiteName();
   const base = getSiteUrl();
   const canonical = new URL(path.startsWith("/") ? path : `/${path}`, base).toString();
-  const ogImage = new URL("/opengraph-image", base).toString();
+  const ogImage = new URL(productImage || "/opengraph-image", base).toString();
 
   return {
     metadataBase: new URL(base),
-    title,
+    title: productImage ? { absolute: title } : title,
     description,
     keywords,
     alternates: { canonical },
@@ -39,12 +41,12 @@ export function buildMetadata({
       ? { index: false, follow: false, googleBot: { index: false, follow: false } }
       : { index: true, follow: true },
     openGraph: {
-      type,
+      ...(productImage ? {} : { type }),
       siteName,
       title,
       description,
       url: canonical,
-      images: [{ url: ogImage, width: 1200, height: 630, alt: `${siteName} — ${title}` }],
+      images: [{ url: ogImage, ...(productImage ? {} : { width: 1200, height: 630 }), alt: title }],
       ...(type === "article"
         ? {
             publishedTime,
