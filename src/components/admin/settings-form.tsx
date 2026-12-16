@@ -31,7 +31,7 @@ export function SettingsForm({ initialSettings, demoMode }: SettingsFormProps) {
   const [ga4MeasurementId, setGa4MeasurementId] = useState(initialSettings.ga4MeasurementId);
   const [analyticsEnabled, setAnalyticsEnabled] = useState(initialSettings.analyticsEnabled);
   const [retentionDays, setRetentionDays] = useState(String(initialSettings.retentionDays));
-  const [amazonTag, setAmazonTag] = useState(initialSettings.amazonTag);
+  const amazonTag = initialSettings.amazonTag;
   const [privacyContactEmail, setPrivacyContactEmail] = useState(
     initialSettings.privacyContactEmail,
   );
@@ -97,7 +97,6 @@ export function SettingsForm({ initialSettings, demoMode }: SettingsFormProps) {
         setGa4MeasurementId(payload.settings.ga4MeasurementId);
         setAnalyticsEnabled(payload.settings.analyticsEnabled);
         setRetentionDays(String(payload.settings.retentionDays));
-        setAmazonTag(payload.settings.amazonTag);
         setPrivacyContactEmail(payload.settings.privacyContactEmail);
         setProperties(payload.settings.promotionalProperties);
       }
@@ -168,7 +167,7 @@ export function SettingsForm({ initialSettings, demoMode }: SettingsFormProps) {
             <span className="field-label">Amazon Associate tag</span>
             <input
               value={amazonTag}
-              onChange={(event) => setAmazonTag(event.target.value)}
+              readOnly
               className="field-input font-mono text-sm"
               maxLength={60}
               placeholder="yourtag-20"
