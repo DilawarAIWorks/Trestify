@@ -17,7 +17,7 @@ async function fetchCatalogue() {
 }
 
 function readCatalogue() {
-  return unstable_cache(fetchCatalogue, [tag, getGoogleSheetId(), getAmazonTag()], {
+  return unstable_cache(fetchCatalogue, [tag, "named-images-v2", getGoogleSheetId(), getAmazonTag()], {
     tags: [tag], revalidate: 3600,
   })();
 }
@@ -43,5 +43,13 @@ export const getVercelStore = cache(async () => {
       console.error("[trestify] Google unavailable, using bundled catalogue");
     }
   }
-  return new MemoryStore({ products: catalogue as Product[] });
+  // The bundled snapshot contains verified US destinations. Apply the owner's
+  // configured tracking ID without changing the listing or editing 24 URLs.
+  const products = (catalogue as Product[]).map(product => {
+    const link = new URL(product.affiliateUrl);
+    if (link.searchParams.get("tag") === getAmazonTag()) return product;
+    link.searchParams.set("tag", getAmazonTag());
+    return { ...product, affiliateUrl: link.href };
+  });
+  return new MemoryStore({ products });
 });
