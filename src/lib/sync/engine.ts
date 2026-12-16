@@ -39,9 +39,11 @@ function lookupImage(filename: string, lookup: ImageLookup): SourceImage | null 
   return lookup.basename.get(base) ?? lookup.basename.get(clean) ?? null;
 }
 
-function imageUrl(image: SourceImage): string {
+function imageUrl(image: SourceImage, slug: string): string {
   if (image.publicPath) return image.publicPath;
-  return `/api/images/${encodeURIComponent(image.fileId)}?v=${encodeURIComponent(image.modifiedTime)}`;
+  if (/^listing-/i.test(image.name)) slug = "listing-" + slug;
+  const extension = image.mimeType.split("/")[1]?.replace("jpeg", "jpg") || "jpg";
+  return `/api/images/${slug}.${encodeURIComponent(image.fileId)}.${extension}?v=${encodeURIComponent(image.modifiedTime)}`;
 }
 
 function hashPayload(input: SheetProductInput): string {
@@ -180,7 +182,7 @@ export async function runSync(options: RunSyncOptions = {}): Promise<SyncRun> {
       let imageFileId: string | null = null;
 
       if (matched) {
-        image = imageUrl(matched);
+        image = imageUrl(matched, slug);
         imageStatus = matched.publicPath ? "demo" : "ok";
         imageFileId = matched.publicPath ? null : matched.fileId;
         if (!matched.publicPath) {
@@ -203,7 +205,7 @@ export async function runSync(options: RunSyncOptions = {}): Promise<SyncRun> {
       for (const filename of input.additionalImages) {
         const extra = lookupImage(filename, lookup);
         if (extra) {
-          additionalImages.push(imageUrl(extra));
+          additionalImages.push(imageUrl(extra, `${slug}-${additionalImages.length + 2}`));
           if (!extra.publicPath) {
             driveMap[extra.fileId] = {
               name: extra.name,
@@ -245,7 +247,10 @@ export async function runSync(options: RunSyncOptions = {}): Promise<SyncRun> {
         themeOverride: input.themeOverride ?? null,
         imageStatus,
         contentHash,
-        lastUpdated: input.lastUpdated || syncedAt,
+        lastUpdated: [input.lastUpdated, matched?.modifiedTime,
+          ...input.additionalImages.map(name => lookupImage(name, lookup)?.modifiedTime)]
+          .filter((value): value is string => !!value && Number.isFinite(Date.parse(value)))
+          .map(value => new Date(value).toISOString()).sort().at(-1) ?? "",
         syncedAt,
         source: source.mode,
       });
