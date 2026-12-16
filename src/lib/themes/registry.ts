@@ -36,7 +36,7 @@ export const THEMES: Record<ThemeId, ThemeDefinition> = {
     kicker: "Independent product research",
     tagline: "Fewer, better things. Chosen with care.",
     description:
-      "An editorial product discovery catalogue for kitchen, technology, home, and movement. Independently researched, never scraped, and never ranked by a hidden sponsor.",
+      "A curated selection of fashion, beauty and electronics.",
     categorySlug: null,
     palette: globalPalette,
     fonts: {
@@ -96,7 +96,7 @@ export const THEMES: Record<ThemeId, ThemeDefinition> = {
   electronics: {
     id: "electronics",
     label: "Electronics",
-    kicker: "Obsidian Precision Hardware",
+    kicker: "Everyday electronics",
     tagline: "Tech that earns its place.",
     description:
       "A precision edit of audio, smart-home, camera, and desk hardware. Cold metal, honest specifications, and no gadget theatre.",
@@ -210,7 +210,7 @@ export const THEMES: Record<ThemeId, ThemeDefinition> = {
     kicker: "An independent discovery edit",
     tagline: "Useful things, quietly chosen.",
     description:
-      "A clean editorial fallback theme for new categories added in Google Sheets. No layout changes are required: the registry resolves tokens, type, and motion automatically.",
+      "Compare styles, sizes and finishes before choosing a product.",
     categorySlug: null,
     palette: {
       bg: "#F7F6F2",
@@ -237,7 +237,7 @@ export const THEMES: Record<ThemeId, ThemeDefinition> = {
     },
     ctaLabel: "View on Amazon →",
     ctaNote: "Affiliate links are disclosed and routed through a tracked redirect.",
-    navDescription: "New-category editorial fallback",
+    navDescription: "Trestify picks",
     sampleImage: "/demo/home-vase.svg",
   },
 };
@@ -278,14 +278,14 @@ const PRIMARY_CATEGORY_CONTENT: Record<PrimaryCategorySlug, CategoryDefinition> 
     slug: "electronics",
     name: "Electronics",
     themeId: "electronics",
-    kicker: "Obsidian Precision Hardware",
+    kicker: "Everyday electronics",
     tagline: "Tech that earns its place.",
     description:
-      "An exacting edit of audio, smart home, cameras, and desk hardware. We care about materials, latency, repairability, and how the object behaves on day ninety.",
-    heroTitle: "Precision, not noise.",
+      "Everyday electronics for home and travel. Compare fit, charging and controls.",
+    heroTitle: "Audio and accessories.",
     heroAccent: "Hardware for the long run.",
     intro:
-      "Most electronics are sold on the promise of a first week. We are more interested in the third month: the hinge that still feels tight, the app that has not been abandoned, the battery that has not quietly become a subscription to anxiety. This edit favours hardware that settles in.",
+      "For wearable audio, start with the fit. Check whether the speakers line up with your ears, where the controls sit and which parts can be cleaned.",
     subcategories: ["Audio", "Smart Home", "Cameras", "Desk Gear"],
     image: "/demo/electronics-headphones.svg",
     primary: true,
