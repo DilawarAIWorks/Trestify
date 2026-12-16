@@ -49,7 +49,9 @@ export async function GET(
   request: Request,
   context: { params: Promise<{ fileId: string }> },
 ) {
-  const { fileId } = await context.params;
+  const { fileId: filename } = await context.params;
+  // Old plain Drive IDs remain valid for links already in circulation.
+  const fileId = filename.match(/^[a-z0-9-]+\.([\w-]+)\.(?:png|jpg|webp|gif|avif)$/i)?.[1] ?? filename;
   const version = new URL(request.url).searchParams.get("v");
   const key = cacheKey(fileId, version);
 
