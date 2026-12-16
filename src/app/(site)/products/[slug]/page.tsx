@@ -1,3 +1,7 @@
+import { Gallery } from "@/components/product/gallery";
+import { SizeReference } from "@/components/product/size-reference";
+import { MarketData } from "@/components/product/market-data";
+import { getProductNote } from "@/lib/product-notes";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -10,19 +14,24 @@ import { ViewTracker } from "@/components/analytics/view-tracker";
 import { DemoCatalogNote } from "@/components/ui/disclosure";
 import { GuideCard } from "@/components/content/guide-card";
 import { SectionHeader } from "@/components/ui/section-header";
-import { ArrowRightIcon, CheckIcon, ShieldIcon, SparkIcon } from "@/components/ui/icons";
+import { CheckIcon, ShieldIcon } from "@/components/ui/icons";
 import { getProductBySlug, getRelatedProducts } from "@/lib/catalog";
 import { getGuidesForProduct } from "@/lib/content";
 import { getCategoryDefinition, getTheme } from "@/lib/themes/registry";
 import { buildMetadata } from "@/lib/seo/metadata";
-import { breadcrumbJsonLd, productJsonLd } from "@/lib/seo/jsonld";
+import { breadcrumbJsonLd, productJsonLd, faqJsonLd } from "@/lib/seo/jsonld";
 import { SITE_DISCLOSURE } from "@/lib/site";
-import { isDemoMode } from "@/lib/env";
+import { getEditor, isDemoMode } from "@/lib/env";
 import { formatDate } from "@/lib/utils";
 import { slugify } from "@/lib/slug";
 
 interface ProductPageProps {
   params: Promise<{ slug: string }>;
+}
+
+// Generate each public path on first request, then use the layout's ISR interval.
+export function generateStaticParams() {
+  return [];
 }
 
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
@@ -41,9 +50,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     description: product.seoDescription || product.description.slice(0, 155),
     path: `/products/${product.slug}`,
     keywords: product.keywords,
-    type: "article",
-    modifiedTime: product.lastUpdated,
-    section: product.category,
+    productImage: product.image,
   });
 }
 
@@ -52,18 +59,19 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  const [related] = await Promise.all([
-    getRelatedProducts(product, 3),
-  ]);
+  const related = await getRelatedProducts(product, 3);
   const guides = getGuidesForProduct(product.slug);
   const definition = getCategoryDefinition(product.category);
   const theme = getTheme(product.themeOverride ?? definition?.themeId);
   const categoryPath = `/category/${slugify(product.category)}`;
-  const gallery = Array.from(new Set([product.image, ...product.additionalImages]));
+  const note = getProductNote(product);
   const demoMode = isDemoMode();
 
   return (
     <div data-theme={theme.id} className="bg-bg text-ink">
+      {/* Next's Metadata type does not support product. React hoists this tag. */}
+      <meta property="og:type" content="product" />
+      {note && <JsonLd data={faqJsonLd(note.faq)} />}
       <ViewTracker slug={product.slug} />
       <JsonLd data={productJsonLd(product)} />
       <JsonLd
@@ -92,35 +100,16 @@ export default async function ProductPage({ params }: ProductPageProps) {
           <div className="mt-7 grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
             {/* Gallery */}
             <div>
-              <div className="hero-glass overflow-hidden rounded-[1.2rem] p-2">
-                <div className="relative aspect-[4/3] overflow-hidden rounded-[0.9rem] bg-accent-soft">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={product.image}
-                    alt={`${product.name}${product.brand ? ` by ${product.brand}` : ""}`}
-                    className="h-full w-full object-cover"
-                  />
+              <Gallery key={product.slug} src={product.image} alt={product.imageAlt || product.name}
+                name={product.name} additional={product.additionalImages}
+                illustrationAlt={note?.alt}>
                   <div className="absolute left-3 top-3 flex flex-wrap gap-2">
                     <span className="pill">{product.category}</span>
                     {product.featured ? (
                       <span className="pill-outline bg-surface/90 backdrop-blur">Editor pick</span>
                     ) : null}
                   </div>
-                </div>
-              </div>
-              {gallery.length > 1 ? (
-                <div className="mt-3 grid grid-cols-4 gap-2">
-                  {gallery.slice(1, 5).map((image) => (
-                    <div
-                      key={image}
-                      className="aspect-square overflow-hidden rounded-lg border border-line bg-accent-soft"
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={image} alt="" className="h-full w-full object-cover" loading="lazy" />
-                    </div>
-                  ))}
-                </div>
-              ) : null}
+              </Gallery>
               {demoMode ? (
                 <div className="mt-3">
                   <DemoCatalogNote />
@@ -140,6 +129,11 @@ export default async function ProductPage({ params }: ProductPageProps) {
               <h1 className="display-lg mt-2">{product.name}</h1>
               <p className="body-copy mt-4">{product.description}</p>
 
+              {note?.note && (
+                <p className="mt-3 text-sm font-medium">
+                  {note.note} <a className="link-accent" href={note.source}>Brand directions</a>
+                </p>
+              )}
               {product.keyFeatures.length > 0 ? (
                 <ul className="mt-6 space-y-2.5">
                   {product.keyFeatures.map((feature) => (
@@ -152,15 +146,17 @@ export default async function ProductPage({ params }: ProductPageProps) {
               ) : null}
 
               <div className="mt-7">
-                <AffiliateCTA product={product} theme={theme} />
+                <MarketData data={product.marketData} />
+                <AffiliateCTA product={product} />
               </div>
 
               <div className="mt-5 grid gap-3 border-t border-line pt-5 text-xs text-muted sm:grid-cols-2">
                 <p>
-                  <span className="font-semibold text-ink">Last reviewed:</span>{" "}
+                  <span className="font-semibold text-ink">Updated:</span>{" "}
                   {formatDate(product.lastUpdated)}
                 </p>
                 <p>
+                  <Link className="link-accent" href="/about">{getEditor().name}</Link> ·{" "}
                   <span className="font-semibold text-ink">Category:</span>{" "}
                   <Link href={categoryPath} className="link-accent">
                     {product.category}
@@ -176,29 +172,29 @@ export default async function ProductPage({ params }: ProductPageProps) {
       <section className="section-tight border-t border-line">
         <div className="container-page grid gap-10 md:grid-cols-[1.3fr_0.7fr]">
           <div>
-            <p className="kicker mb-3">The editorial note</p>
-            <h2 className="display-md max-w-[20ch]">Why this piece is in the edit.</h2>
-            <div className="editorial-prose mt-5">
-              <p>{product.description}</p>
-              <p>
-                Trestify&apos;s editorial standard is deliberately plain: an
-                object has to be useful in ordinary conditions, maintainable
-                without specialist tools, and honest about what it is. We do not
-                assign a score to that judgement, and we do not mirror Amazon
-                ratings or review counts.
-              </p>
-              <p>
-                {theme.ctaNote} The button above routes through a tracked
-                outbound link so we can see which notes are useful; Amazon
-                remains the authority for price, availability, and purchase.
-              </p>
-            </div>
+            {note ? (
+              <>
+                <h2 className="display-md max-w-[24ch]">{note.heading}</h2>
+                <p className="body-copy mt-5">{note.body}</p>
+                {note.source && !note.note && <a className="link-accent text-sm" href={note.source}>Brand information</a>}
+                <p className="body-copy mt-5"><strong className="text-ink">A good fit if</strong> {note.suits}</p>
+                <p className="body-copy mt-2"><strong className="text-ink">Skip it if</strong> {note.skip}</p>
+                {note.sizing && <SizeReference type={note.sizing} />}
+                <h2 className="mt-8 font-display text-2xl font-semibold">Frequently asked questions</h2>
+                {note.faq.map(({ question, answer }) => (
+                  <details key={question} className="border-b border-line py-4">
+                    <summary className="cursor-pointer font-semibold">{question}</summary>
+                    <p className="body-copy mt-2">{answer}</p>
+                  </details>
+                ))}
+              </>
+            ) : <h2 className="display-md">Things to consider</h2>}
           </div>
 
           <div className="space-y-4">
             {product.pros.length > 0 ? (
               <div className="surface p-5">
-                <p className="field-label">What works</p>
+                <p className="field-label">Pros</p>
                 <ul className="space-y-2.5">
                   {product.pros.map((pro) => (
                     <li key={pro} className="flex items-start gap-2 text-sm text-muted">
@@ -211,7 +207,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
             ) : null}
             {product.cons.length > 0 ? (
               <div className="surface p-5">
-                <p className="field-label">What to weigh</p>
+                <p className="field-label">Cons</p>
                 <ul className="space-y-2.5">
                   {product.cons.map((con) => (
                     <li key={con} className="flex items-start gap-2 text-sm text-muted">
@@ -270,33 +266,6 @@ export default async function ProductPage({ params }: ProductPageProps) {
         </section>
       ) : null}
 
-      {/* Closing ------------------------------------------------------ */}
-      <section className="section-tight border-t border-line">
-        <div className="container-page">
-          <div className="surface-elevated flex flex-col gap-5 p-6 md:flex-row md:items-center md:justify-between">
-            <div>
-              <p className="kicker mb-2">
-                <SparkIcon className="h-3.5 w-3.5" />
-                Still comparing?
-              </p>
-              <h2 className="text-2xl font-semibold">Start from the criteria, not the price.</h2>
-              <p className="body-copy mt-1">
-                Our guides explain the trade-offs behind a category before they
-                list a single product.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-3">
-              <Link href="/best" className="btn btn-primary">
-                Buying guides
-                <ArrowRightIcon className="h-4 w-4" />
-              </Link>
-              <Link href="/products" className="btn btn-ghost">
-                All products
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }

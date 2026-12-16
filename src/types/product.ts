@@ -17,6 +17,8 @@ export interface Product {
   keywords: string[];
   affiliateUrl: string;
   image: string;
+  imageAlt?: string;
+  marketData?: { checkedAt: string; price?: number; rating?: number; reviews?: number };
   imageFileId: string | null;
   additionalImages: string[];
   keyFeatures: string[];
@@ -32,18 +34,10 @@ export interface Product {
   source: ProductSource;
 }
 
-export interface ProductCardData {
-  slug: string;
-  name: string;
-  brand: string | null;
-  category: string;
-  subcategory: string | null;
-  description: string;
-  image: string;
-  imageStatus: ImageStatus;
-  featured: boolean;
-  themeOverride: ThemeId | null;
-}
+export type ProductCardData = Pick<Product,
+  "slug" | "name" | "brand" | "category" | "subcategory" | "description" |
+  "image" | "imageAlt" | "imageStatus" | "featured" | "lastUpdated" | "keywords" | "marketData"
+>;
 
 export interface CategorySummary {
   slug: string;

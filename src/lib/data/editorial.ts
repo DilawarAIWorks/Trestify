@@ -1,12 +1,13 @@
+import buyingGuides from "./buying-guides.json";
 import type { Guide, Post } from "@/types/content";
 
-export const guides: Guide[] = [{
+export const guides: Guide[] = [...buyingGuides, {
   slug: "winter-evening-outfit",
   title: "Velvet trousers or a sequin skirt?",
   dek: "Start with your shoes and the walk to dinner. Then choose the fabric and length that work with both.",
   category: "Fashion",
   categorySlug: "fashion",
-  updatedAt: "2026-12-13",
+  updatedAt: "2026-12-16",
   readTime: "2 min",
   seoTitle: "Velvet trousers vs a sequin midi skirt for winter evenings",
   seoDescription: "Compare hem length, lining and fit for two winter evening outfits, with a simple way to check measurements against clothes you own.",
@@ -34,16 +35,17 @@ export const posts: Post[] = [{
   title: "What does a five-piece set actually contain?",
   dek: "A quick way to compare minis, multipacks and full-size products.",
   category: "Beauty",
-  updatedAt: "2026-12-13",
+  updatedAt: "2026-12-16",
   readTime: "1 min",
   seoTitle: "How to compare beauty minis and multipacks",
   seoDescription: "Read the contents list, check individual sizes and compare the exact variant before ordering a beauty set online.",
   intro: "A box of four identical masks and a five-step travel kit answer different questions. One repeats a product. The other gives you a small amount of several products.",
+  productSlugs: ["biodance-bio-collagen-real-deep-mask-4-pack", "medicube-pdrn-glow-essentials-mini-5-step-set"],
   blocks: [
     { type: "heading", text: "Count what you will use" },
     { type: "paragraph", text: "Write down the items you would have bought separately. If you only want the cleanser, compare its size with the standalone bottle before giving the rest of the kit any weight." },
     { type: "heading", text: "Read the units twice" },
-    { type: "paragraph", text: "Look for the volume of each bottle. A total printed on the box may cover the entire set. Compare millilitres with millilitres and keep single-use items in a separate count." },
+    { type: "paragraph", text: "Look for the volume of each bottle. A total printed on the box may cover the entire set. Compare milliliters with milliliters and keep single-use items in a separate count." },
     { type: "heading", text: "Check the selected option" },
     { type: "paragraph", text: "Switching a scent, shade or pack size can also change the contents. Read the selected option and the contents list together one last time before checkout." }
   ]

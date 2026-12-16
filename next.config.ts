@@ -1,3 +1,4 @@
+import { getSiteUrl, productionOrigin } from "./src/lib/origin";
 import type { NextConfig } from "next";
 
 const securityHeaders = [
@@ -10,11 +11,23 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  experimental: { inlineCss: true },
   poweredByHeader: false,
   images: {
     formats: ["image/avif", "image/webp"],
-    dangerouslyAllowSVG: true,
+    deviceSizes: [360, 480, 640, 750, 828, 960, 1080, 1280, 1600],
+    imageSizes: [48, 64, 96, 128, 192, 256, 320],
     contentDispositionType: "inline",
+  },
+  async redirects() {
+    const target = getSiteUrl();
+    if (target === productionOrigin) return [];
+    return [{
+      source: "/:path*",
+      has: [{ type: "host" as const, value: new URL(productionOrigin).host.replaceAll(".", "\\.") }],
+      destination: new URL(target).origin + "/:path*",
+      statusCode: 301 as const,
+    }];
   },
   async headers() {
     return [
@@ -27,7 +40,7 @@ const nextConfig: NextConfig = {
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
       {
-        source: "/api/:path*",
+        source: "/api/((?!images/).*)",
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
       {

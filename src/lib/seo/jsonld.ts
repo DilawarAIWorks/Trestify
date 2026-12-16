@@ -1,6 +1,7 @@
 import type { Product } from "@/types/product";
-import { getSiteName, getSiteUrl } from "@/lib/env";
-import { absoluteUrl } from "@/lib/utils";
+import { absoluteUrl, getEditor, getSiteName, getSiteUrl } from "@/lib/env";
+import { SITE_DESCRIPTION } from "@/lib/site";
+import type { FaqItem } from "@/types/content";
 
 type JsonLd = Record<string, unknown>;
 
@@ -12,8 +13,7 @@ export function organizationJsonLd(): JsonLd {
     "@type": "Organization",
     name: siteName,
     url,
-    description:
-      "Independent editorial product discovery across kitchen, electronics, home, and fitness.",
+    description: SITE_DESCRIPTION,
     logo: {
       "@type": "ImageObject",
       url: absoluteUrl("/icon.svg"),
@@ -29,11 +29,6 @@ export function websiteJsonLd(): JsonLd {
     "@type": "WebSite",
     name: siteName,
     url,
-    potentialAction: {
-      "@type": "SearchAction",
-      target: `${url}/search?q={search_term_string}`,
-      "query-input": "required name=search_term_string",
-    },
   };
 }
 
@@ -55,24 +50,36 @@ export function breadcrumbJsonLd(items: BreadcrumbItem[]): JsonLd {
   };
 }
 
-/**
- * Conservative Product markup. Deliberately omits offers, price,
- * availability, aggregateRating, and review: we never mirror Amazon data.
- * Product rich results may require offers; that is acceptable. Accuracy wins.
- */
+// A buying note is a WebPage. There is no verified offer or review.
 export function productJsonLd(product: Product): JsonLd {
   return {
     "@context": "https://schema.org",
-    "@type": "Product",
+    "@type": "WebPage",
     name: product.name,
     description: product.description,
-    image: [absoluteUrl(product.image)],
+    image: absoluteUrl(product.image),
     url: absoluteUrl(`/products/${product.slug}`),
-    category: product.category,
-    ...(product.brand
-      ? { brand: { "@type": "Brand", name: product.brand } }
-      : {}),
-    ...(product.keywords.length > 0 ? { keywords: product.keywords.join(", ") } : {}),
+  };
+}
+
+export function faqJsonLd(items: FaqItem[]): JsonLd {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map(({ question, answer }) => ({
+      "@type": "Question", name: question,
+      acceptedAnswer: { "@type": "Answer", text: answer },
+    })),
+  };
+}
+
+export function itemListJsonLd(products: Product[]): JsonLd {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    itemListElement: products.map(({ slug, name }, index) => ({
+      "@type": "ListItem", name, position: index + 1, url: absoluteUrl("/products/" + slug),
+    })),
   };
 }
 
@@ -95,6 +102,7 @@ export function articleJsonLd({
 }: ArticleInput): JsonLd {
   const siteName = getSiteName();
   const url = absoluteUrl(path);
+  const editor = getEditor();
   return {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -104,7 +112,7 @@ export function articleJsonLd({
     dateModified,
     articleSection: section,
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
-    author: { "@type": "Organization", name: siteName },
+    author: { "@type": editor.type, name: editor.name, url: absoluteUrl("/about") },
     publisher: {
       "@type": "Organization",
       name: siteName,

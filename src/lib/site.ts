@@ -1,3 +1,7 @@
+export const SITE_DESCRIPTION =
+  "Explore fashion, beauty and electronics with practical buying guides, variant checks and clearly disclosed Amazon links.";
+export const PINTEREST = "https://www.pinterest.com/terestifyai/";
+
 
 export const SITE_DISCLOSURE =
   "As an Amazon Associate I earn from qualifying purchases.";
@@ -32,7 +36,7 @@ export const FOOTER_GROUPS: { title: string; links: NavLink[] }[] = [
     title: "Discover",
     links: [
       { href: "/products", label: "All Products" },
-            ],
+    ],
   },
   {
     title: "Read",

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ProductImage } from "@/components/product/product-image";
 import type { Guide, Post } from "@/types/content";
 import { ArrowUpRightIcon } from "@/components/ui/icons";
 import { formatDate, truncate } from "@/lib/utils";
@@ -25,12 +26,11 @@ export function GuideCard({ guide, image, compact = false, featured = false }: G
           }`}
           aria-label={guide.title}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <ProductImage
+            sizes="(min-width: 1280px) 490px, (min-width: 768px) 46vw, 92vw"
             src={image}
-            alt=""
-            loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+            alt={guide.title}
+            className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
           />
           <span className="absolute left-3 top-3 pill">{guide.category}</span>
         </Link>

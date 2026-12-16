@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
 import { Logo } from "@/components/ui/logo";
 import { SearchDialog, trapTab } from "@/components/layout/search-dialog";
 import {
@@ -138,14 +137,9 @@ export function SiteHeader({ categories }: SiteHeaderProps) {
                     className={`h-3.5 w-3.5 transition-transform ${shopOpen ? "rotate-180" : ""}`}
                   />
                 </button>
-                <AnimatePresence>
                   {shopOpen ? (
-                    <motion.div
-                      initial={{ opacity: 0, y: 6, scale: 0.99 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: 4, scale: 0.995 }}
-                      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                      className="nav-panel absolute left-0 top-[calc(100%+0.9rem)] w-[34rem] overflow-hidden p-2"
+                    <div
+                      className="nav-panel fade-in absolute left-0 top-[calc(100%+0.9rem)] w-[34rem] overflow-hidden p-2"
                     >
                       <div className="grid grid-cols-2 gap-1.5">
                         {categories.map((category) => (
@@ -173,7 +167,7 @@ export function SiteHeader({ categories }: SiteHeaderProps) {
                       </div>
                       <div className="mt-1 flex items-center justify-between gap-3 border-t border-line px-3 py-2.5">
                         <span className="text-[0.7rem] text-muted">
-                          New shelves appear automatically from the sheet.
+                          Compare picks across categories.
                         </span>
                         <Link
                           href="/products"
@@ -183,9 +177,8 @@ export function SiteHeader({ categories }: SiteHeaderProps) {
                           View the full edit
                         </Link>
                       </div>
-                    </motion.div>
+                    </div>
                   ) : null}
-                </AnimatePresence>
               </div>
 
               {NAV_LINKS.map((link) => {
@@ -247,24 +240,15 @@ export function SiteHeader({ categories }: SiteHeaderProps) {
         categories={categories}
       />
 
-      <AnimatePresence>
         {mobileOpen ? (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-[80] bg-black/40 backdrop-blur-sm lg:hidden"
+          <div
+            className="fade-in fixed inset-0 z-[80] bg-black/40 backdrop-blur-sm lg:hidden"
             onClick={() => setMobileOpen(false)}
           >
-            <motion.nav
+            <nav
               ref={menuRef}
               onKeyDown={trapTab}
               aria-label="Mobile navigation"
-              initial={{ x: "100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "100%" }}
-              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
               className="absolute right-0 top-0 flex h-full w-[min(22rem,88vw)] flex-col bg-surface shadow-2xl"
               onClick={(event) => event.stopPropagation()}
             >
@@ -335,10 +319,9 @@ export function SiteHeader({ categories }: SiteHeaderProps) {
                   Browse the full edit
                 </Link>
               </div>
-            </motion.nav>
-          </motion.div>
+            </nav>
+          </div>
         ) : null}
-      </AnimatePresence>
     </>
   );
 }

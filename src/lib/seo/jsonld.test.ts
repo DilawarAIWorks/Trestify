@@ -36,7 +36,7 @@ const product: Product = {
 describe("productJsonLd", () => {
   it("omits fabricated commerce fields", () => {
     const data = productJsonLd(product);
-    expect(data["@type"]).toBe("Product");
+    expect(data["@type"]).toBe("WebPage");
     expect(data).not.toHaveProperty("offers");
     expect(data).not.toHaveProperty("aggregateRating");
     expect(data).not.toHaveProperty("review");
@@ -44,10 +44,10 @@ describe("productJsonLd", () => {
     expect(JSON.stringify(data)).not.toContain('"availability"');
   });
 
-  it("includes the canonical product URL and brand", () => {
+  it("includes the canonical product URL and image", () => {
     const data = productJsonLd(product);
     expect(String(data.url)).toContain("/products/test-product");
-    expect(data.brand).toEqual({ "@type": "Brand", name: "Test Brand" });
+    expect(data.image).toMatch(/^https:\/\/.+\/demo\/placeholder.svg$/);
   });
 });
 

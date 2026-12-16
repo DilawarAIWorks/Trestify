@@ -1,3 +1,4 @@
+import { consentCookie } from "@/lib/consent";
 import { NextResponse, type NextRequest } from "next/server";
 import { getCatalogProducts } from "@/lib/catalog";
 import { getStore } from "@/lib/db";
@@ -18,6 +19,9 @@ interface Payload {
 }
 
 export async function POST(request: NextRequest) {
+  if (request.cookies.get(consentCookie)?.value !== "granted") {
+    return new NextResponse(null, { status: 204, headers: { "Cache-Control": "no-store" } });
+  }
   const ip = getClientIp(request.headers);
   const limit = checkRateLimit(`view:${ip ?? "unknown"}`, 60, 60_000);
   if (!limit.allowed) {

@@ -60,7 +60,7 @@ export default function PrivacyPage() {
           <div className="legal-prose">
             <h2 id="collect">What we collect</h2>
             <p>
-              When you visit a product page, Trestify records a pseudonymous view
+              With analytics consent, Trestify records a pseudonymous view
               event containing the product slug, category, timestamp, device type
               (mobile, tablet, desktop, or unknown), country code from Cloudflare&apos;s
               edge, and a daily-rotating session hash. The hash is computed from
@@ -69,7 +69,7 @@ export default function PrivacyPage() {
               written to the database.
             </p>
             <p>
-              When you follow an outbound affiliate link, we record a click event
+              With consent, following an Amazon link generates a click event
               with the same fields plus an approximate city and the referring
               domain, when the browser provides one. This tells the owner which
               products are being explored. It does not tell us whether you bought
@@ -88,27 +88,21 @@ export default function PrivacyPage() {
             <p>
               If a Google Analytics 4 measurement ID is configured, the GA4 script
               loads only after you explicitly allow analytics. Declining keeps the
-              script unloaded. Your choice is stored in your browser&apos;s local
-              storage under <code>trestify.analytics-consent</code>. GA4 is
-              configured with IP anonymisation. The private first-party click
-              counter runs without GA4 and uses the pseudonymous fields described
-              above.
+              script unloaded and stops first-party view and click measurement.
+              A preference cookie stores your choice for six months.
             </p>
 
             <h2 id="cookies">Cookies and local storage</h2>
             <p>
-              Trestify does not set advertising cookies. The public site uses
-              local storage for your analytics choice and session storage to avoid
-              double-counting a product view in the same browser session. The
-              private admin console uses a single HTTP-only, SameSite=Lax session
-              cookie after owner login; that cookie is not present on public pages.
+              After consent we use session storage to avoid counting the same product
+              view twice and may use Google Analytics cookies. Amazon sets its own
+              cookies on its website.
             </p>
 
             <h2 id="retention">Retention</h2>
             <p>
               Click and view events are kept for up to 400 days for editorial
-              reporting, then deleted or aggregated. Sync run logs are kept for
-              operational diagnostics. Nothing in the analytics tables contains a
+              reporting, then deleted or aggregated. Nothing in the analytics tables contains a
               name, email address, precise location, or raw network identifier.
             </p>
 
@@ -123,9 +117,7 @@ export default function PrivacyPage() {
                 visitor analytics, only when configured by the site owner.
               </li>
               <li>
-                <strong>Cloudflare.</strong> Hosting, edge geography, and security.
-                Cloudflare supplies country and city headers at the edge; Trestify
-                reads them without calling a third-party lookup service.
+                <strong>Hosting.</strong> Vercel or Cloudflare serves site content and may provide approximate location data.
               </li>
               <li>
                 <strong>Fontshare and Google Fonts.</strong> Web fonts are loaded
@@ -145,16 +137,12 @@ export default function PrivacyPage() {
 
             <h2 id="contact">Contact</h2>
             <p>
-              Privacy questions: <a href={`mailto:${email}`}>{email}</a>. For
+              {email && <>Privacy questions can go to <a href={`mailto:${email}`}>{email}</a>. </>}For
               affiliate-link questions, see the{" "}
               <Link href="/affiliate-disclosure">affiliate disclosure</Link>. For
               editorial corrections, see the <Link href="/contact">contact page</Link>.
             </p>
-            <p className="text-xs text-muted">
-              This policy describes the current implementation. It is not legal
-              advice; the site owner should review it against the laws that apply
-              to their audience before launch.
-            </p>
+
           </div>
         </div>
       </section>

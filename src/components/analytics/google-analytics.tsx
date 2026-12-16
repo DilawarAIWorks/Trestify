@@ -2,33 +2,34 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { consentCookie } from "@/lib/consent";
 
 export type ConsentState = "granted" | "denied" | null;
 
-const STORAGE_KEY = "trestify.analytics-consent";
-const EVENT_NAME = "trestify:consent-change";
+export const EVENT_NAME = "trestify:consent-change";
 
 export function readConsent(): ConsentState {
-  if (typeof window === "undefined") return null;
-  try {
-    const value = window.localStorage.getItem(STORAGE_KEY);
-    return value === "granted" || value === "denied" ? value : null;
-  } catch {
-    return null;
-  }
+  if (typeof document === "undefined") return null;
+  const value = document.cookie.split("; ").find(c => c.startsWith(consentCookie + "="))?.split("=")[1];
+  return value === "granted" || value === "denied" ? value : null;
 }
 
 export function writeConsent(value: "granted" | "denied") {
-  try {
-    window.localStorage.setItem(STORAGE_KEY, value);
-    window.dispatchEvent(new CustomEvent(EVENT_NAME, { detail: value }));
-  } catch {
-    // Storage may be unavailable in private contexts; keep the session choice.
-    window.dispatchEvent(new CustomEvent(EVENT_NAME, { detail: value }));
+  document.cookie = `${consentCookie}=${value}; Path=/; SameSite=Lax; Max-Age=15552000${location.protocol === "https:" ? "; Secure" : ""}`;
+  if (value === "denied") {
+    for (const pair of document.cookie.split("; ")) {
+      const name = pair.split("=")[0];
+      if (!/^_ga($|_)/.test(name)) continue;
+      for (const domain of ["", "; Domain=" + location.hostname]) {
+        document.cookie = name + "=; Path=/; Max-Age=0" + domain;
+      }
+    }
   }
+  window.dispatchEvent(new CustomEvent(EVENT_NAME, { detail: value }));
 }
 
 function loadGa(measurementId: string) {
+  if (!/^G-[A-Z0-9]+$/i.test(measurementId)) return;
   if (document.getElementById("trestify-ga4-script")) return;
   const script = document.createElement("script");
   script.id = "trestify-ga4-script";
@@ -69,29 +70,30 @@ export function GoogleAnalytics({
 
   useEffect(() => {
     if (consent === "granted" && measurementId) loadGa(measurementId);
+    if (consent === "denied" && document.getElementById("trestify-ga4-script")) {
+      window.location.reload();
+    }
   }, [consent, measurementId]);
 
   if (!ready) return null;
 
   return (
     <>
-      {consent === null && measurementId ? (
+      {consent === null && enabled ? (
         <div
           role="region"
           aria-label="Analytics consent"
           className="fixed inset-x-3 bottom-3 z-[70] mx-auto max-w-3xl rounded-xl border border-line bg-surface/95 p-4 shadow-2xl backdrop-blur md:left-6 md:right-auto md:bottom-6 md:max-w-md"
         >
-          <p className="text-sm font-semibold text-ink">A small choice about measurement</p>
+          <p className="text-sm font-semibold text-ink">Optional analytics cookies</p>
           <p className="mt-1 text-xs leading-relaxed text-muted">
-            We use privacy-conscious analytics to understand which guides and
-            products are useful. Nothing loads until you choose. We never store
-            raw IP addresses, and outbound clicks are counted as clicks — not
-            sales.
+            With your permission we measure product views and Amazon clicks{measurementId ? " and use Google Analytics cookies" : ""}.
+            We save your choice for six months. Change it anytime in Privacy.
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button
               type="button"
-              className="btn btn-primary btn-sm"
+              className="btn btn-ghost btn-sm"
               onClick={() => {
                 writeConsent("granted");
                 setConsent("granted");
@@ -152,10 +154,7 @@ export function ConsentControls() {
         </strong>
       </p>
       <p className="mt-2 text-xs leading-relaxed text-muted">
-        Choosing “declined” removes the GA4 script on the next page load. The
-        private click counter still records anonymous outbound clicks so the
-        owner can see which products are useful; that data never includes an IP
-        address or cross-site identifier.
+        Declining stops optional analytics, including product view and click tracking. You can still use every shopping link.
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
         <button

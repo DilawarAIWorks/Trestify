@@ -62,13 +62,12 @@ export default async function GuidesIndexPage() {
 
       <section className="section-tight">
         <div className="container-page">
+          <h2 className="sr-only">All buying guides</h2>
           {guides.length === 0 ? (
             <div className="empty-state">
               <p className="font-display text-2xl text-ink">Guides are in editorial review.</p>
               <p className="max-w-md">
-                Buying guides appear here once a human has verified every claim,
-                link, and criterion. In the meantime, the product catalogue is
-                fully browsable.
+                Explore the product notes while we prepare the next guide.
               </p>
               <Link href="/products" className="btn btn-primary btn-sm">
                 Browse the edit

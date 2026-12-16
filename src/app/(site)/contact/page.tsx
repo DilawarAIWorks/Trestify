@@ -1,3 +1,4 @@
+import { PINTEREST } from "@/lib/site";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/navigation/breadcrumbs";
@@ -35,16 +36,10 @@ export default function ContactPage() {
       <section className="section-tight">
         <div className="container-page grid gap-8 md:grid-cols-[1fr_0.9fr]">
           <div className="surface-elevated p-6 md:p-8">
-            <p className="field-label">Email</p>
-            <a href={`mailto:${email}`} className="link-accent break-all text-lg">
-              {email}
-            </a>
-            <p className="mt-3 text-sm leading-relaxed text-muted">
-              We aim to reply to editorial and correction requests within three
-              working days. Privacy requests are handled in line with the
-              privacy policy.
-            </p>
-
+            <p className="field-label">Contact Trestify</p>
+            {email && <p><a href={`mailto:${email}`} className="link-accent break-all text-lg">{email}</a></p>}
+            <a className="link-accent" href={PINTEREST}>Trestify on Pinterest</a>
+            <p className="mt-3 text-sm text-muted">For public corrections, include the product name or page link. Keep personal and order details private.</p>
             <div className="mt-7 border-t border-line pt-6">
               <p className="field-label">Helpful details to include</p>
               <ul className="space-y-2 text-sm text-muted">

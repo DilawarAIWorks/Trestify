@@ -76,7 +76,7 @@ export async function fetchDriveImages(): Promise<DriveImage[]> {
         id: file.id,
         name: file.name,
         mimeType: file.mimeType || "image/jpeg",
-        modifiedTime: file.modifiedTime || new Date().toISOString(),
+        modifiedTime: file.modifiedTime || "",
         size: file.size ?? null,
       });
     }

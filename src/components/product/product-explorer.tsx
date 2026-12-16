@@ -1,24 +1,25 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { useCatalogueParams } from "./use-catalogue-params";
+import { MarketData } from "./market-data";
+import { useMemo } from "react";
 import { ProductCard } from "@/components/product/product-card";
 import { SearchIcon } from "@/components/ui/icons";
 import { slugify } from "@/lib/slug";
-import type { Product } from "@/types/product";
+import type { ProductCardData } from "@/types/product";
 
 interface ProductExplorerProps {
-  products: Product[];
+  products: ProductCardData[];
   demoMode: boolean;
 }
 
-type SortKey = "featured" | "recent" | "name";
 
 export function ProductExplorer({ products, demoMode }: ProductExplorerProps) {
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState("All");
-  const [sort, setSort] = useState<SortKey>("featured");
-
+  const { params, update } = useCatalogueParams();
+  const query = params.get("q") || "";
+  const sort = params.get("sort") || "featured";
+  const hasPrice = products.some(p => p.marketData?.price != null);
+  const hasRating = products.some(p => p.marketData?.rating != null);
   const categories = useMemo(() => {
     const map = new Map<string, { name: string; count: number }>();
     for (const product of products) {
@@ -31,6 +32,9 @@ export function ProductExplorer({ products, demoMode }: ProductExplorerProps) {
       .map(([slug, value]) => ({ slug, ...value }))
       .sort((a, b) => a.name.localeCompare(b.name));
   }, [products]);
+
+  const category = categories.find(item => item.slug === params.get("category"))?.slug || "All";
+  const setCategory = (slug: string) => update({ category: slug === "All" ? "" : slug });
 
   const filtered = useMemo(() => {
     const normalized = query.trim().toLowerCase();
@@ -56,6 +60,14 @@ export function ProductExplorer({ products, demoMode }: ProductExplorerProps) {
       list = [...list].sort((a, b) => b.lastUpdated.localeCompare(a.lastUpdated));
     } else if (sort === "name") {
       list = [...list].sort((a, b) => a.name.localeCompare(b.name));
+    } else if (sort === "price" || sort === "price-desc" || sort === "rating") {
+      const field = sort === "rating" ? "rating" : "price";
+      list.sort((a, b) => {
+        const x = a.marketData?.[field];
+        const y = b.marketData?.[field];
+        if (x == null || y == null) return Number(x == null) - Number(y == null);
+        return sort === "price" ? x - y : y - x;
+      });
     } else {
       list = [...list].sort((a, b) => {
         if (a.featured !== b.featured) return a.featured ? -1 : 1;
@@ -73,9 +85,9 @@ export function ProductExplorer({ products, demoMode }: ProductExplorerProps) {
           <span className="sr-only">Filter products</span>
           <input
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => update({ q: event.target.value }, true)}
             placeholder="Filter by name, material, or use…"
-            className="w-full bg-transparent text-sm text-ink outline-none placeholder:text-muted/70"
+            className="w-full bg-transparent text-sm text-ink outline-none placeholder:text-muted"
             type="search"
           />
         </label>
@@ -86,12 +98,15 @@ export function ProductExplorer({ products, demoMode }: ProductExplorerProps) {
           <select
             id="product-sort"
             value={sort}
-            onChange={(event) => setSort(event.target.value as SortKey)}
+            onChange={(event) => update({ sort: event.target.value === "featured" ? "" : event.target.value })}
             className="field-select w-auto min-w-[9rem] rounded-full py-2 text-xs"
           >
             <option value="featured">Featured first</option>
             <option value="recent">Recently updated</option>
             <option value="name">A → Z</option>
+            {hasPrice && <option value="price">Price · low to high</option>}
+            {hasPrice && <option value="price-desc">Price · high to low</option>}
+            {hasRating && <option value="rating">Highest rated</option>}
           </select>
           <span className="whitespace-nowrap rounded-full border border-line px-3 py-2 text-xs text-muted">
             {filtered.length} {filtered.length === 1 ? "piece" : "pieces"}
@@ -107,7 +122,7 @@ export function ProductExplorer({ products, demoMode }: ProductExplorerProps) {
           onClick={() => setCategory("All")}
         >
           All
-          <span className="text-[0.65rem] opacity-60">{products.length}</span>
+          <span className="text-[0.65rem]">{products.length}</span>
         </button>
         {categories.map((item) => (
           <button
@@ -118,27 +133,19 @@ export function ProductExplorer({ products, demoMode }: ProductExplorerProps) {
             onClick={() => setCategory(item.slug)}
           >
             {item.name}
-            <span className="text-[0.65rem] opacity-60">{item.count}</span>
+            <span className="text-[0.65rem]">{item.count}</span>
           </button>
         ))}
       </div>
 
-      <motion.div layout className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        <AnimatePresence mode="popLayout" initial={false}>
-          {filtered.map((product) => (
-            <motion.div
-              key={product.slug}
-              layout
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.98 }}
-              transition={{ duration: 0.22 }}
-            >
-              <ProductCard product={product} demoMode={demoMode} />
-            </motion.div>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {filtered.map((product, index) => (
+          <div key={product.slug}>
+            <ProductCard priority={index === 0} product={product} demoMode={demoMode} />
+            <MarketData data={product.marketData} />
+          </div>
           ))}
-        </AnimatePresence>
-      </motion.div>
+      </div>
 
       {filtered.length === 0 ? (
         <div className="empty-state mt-4">
@@ -148,8 +155,7 @@ export function ProductExplorer({ products, demoMode }: ProductExplorerProps) {
             type="button"
             className="btn btn-ghost btn-sm"
             onClick={() => {
-              setQuery("");
-              setCategory("All");
+              update({ q: "", category: "", sort: "" });
             }}
           >
             Reset filters

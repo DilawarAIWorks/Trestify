@@ -1,8 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getProductBySlug } from "@/lib/catalog";
 import { getStore } from "@/lib/db";
-import { isValidAmazonAffiliateUrl, parseAmazonAffiliateUrl } from "@/lib/amazon";
-import { getAmazonTag } from "@/lib/env";
+import { amazonDestinations } from "@/lib/marketplaces";
+import { consentCookie } from "@/lib/consent";
 import {
   getDeviceType,
   getEdgeGeo,
@@ -34,30 +34,16 @@ async function handler(request: NextRequest, context: { params: Promise<{ slug: 
     });
   }
 
-  const expectedTag = getAmazonTag();
-  if (!isValidAmazonAffiliateUrl(product.affiliateUrl, expectedTag)) {
-    console.error("[trestify] blocked outbound redirect with invalid affiliate URL", {
-      slug,
-    });
-    return new NextResponse("Affiliate link unavailable", {
-      status: 503,
-      headers: NOINDEX_HEADERS,
-    });
+  const market = request.nextUrl.searchParams.get("market") || "US";
+  const target = amazonDestinations(product.affiliateUrl).find(item => item.market === market);
+  if (!target) {
+    return new NextResponse("Affiliate link unavailable", { status: 503, headers: NOINDEX_HEADERS });
   }
-
-  const parsed = parseAmazonAffiliateUrl(product.affiliateUrl);
-  if (!parsed) {
-    return new NextResponse("Affiliate link unavailable", {
-      status: 503,
-      headers: NOINDEX_HEADERS,
-    });
-  }
-  if (parsed.url.protocol === "http:") parsed.url.protocol = "https:";
 
   const userAgent = request.headers.get("user-agent");
   const isBot = isBotUserAgent(userAgent);
   const ip = getClientIp(request.headers);
-  if (request.method === "GET" && !isBot && checkRateLimit(`out:${ip ?? "unknown"}`, 40, 60_000).allowed) {
+  if (request.cookies.get(consentCookie)?.value === "granted" && request.method === "GET" && !isBot && checkRateLimit(`out:${ip ?? "unknown"}`, 40, 60_000).allowed) {
     try {
       const geo = getEdgeGeo(request.headers);
       const sessionHash = await hashSession(ip, userAgent, "click");
@@ -83,7 +69,7 @@ async function handler(request: NextRequest, context: { params: Promise<{ slug: 
     }
   }
 
-  return NextResponse.redirect(parsed.url.toString(), { status: 302, headers: NOINDEX_HEADERS });
+  return NextResponse.redirect(target.url, { status: 302, headers: NOINDEX_HEADERS });
 }
 
 export async function GET(

@@ -1,10 +1,12 @@
+import { itemListJsonLd } from "@/lib/seo/jsonld";
+import { JsonLd } from "@/components/seo/json-ld";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ProductExplorer } from "@/components/product/product-explorer";
 import { ShaderBackdrop } from "@/components/visual/shader-backdrop";
 import { Breadcrumbs } from "@/components/navigation/breadcrumbs";
 import { DemoCatalogNote } from "@/components/ui/disclosure";
-import { getCatalogProducts, getCategorySummaries } from "@/lib/catalog";
+import { getCatalogProducts, getCategorySummaries, toProductCard } from "@/lib/catalog";
 import { getTheme, THEMES } from "@/lib/themes/registry";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { isDemoMode } from "@/lib/env";
@@ -40,7 +42,7 @@ export default async function ProductsPage() {
           colors={theme.shader.colors}
         />
         <div className="container-page hero-content py-10 md:py-14">
-          <Breadcrumbs items={[{ name: "The Edit", path: "/products" }]} includeJsonLd={false} />
+          <Breadcrumbs items={[{ name: "The Edit", path: "/products" }]}  />
           <div className="mt-8 grid gap-8 lg:grid-cols-[1.3fr_0.7fr] lg:items-end">
             <div>
               <p className="kicker">The complete catalogue</p>
@@ -65,14 +67,14 @@ export default async function ProductsPage() {
                 {total} pieces reviewed
               </p>
               <p className="mt-1 text-xs text-muted">
-                {latest
+                {latest?.lastUpdated
                   ? `Last note updated ${new Date(latest.lastUpdated).toLocaleDateString("en-US", {
                       month: "long",
                       day: "numeric",
                       year: "numeric",
                       timeZone: "UTC",
                     })}.`
-                  : "Awaiting the first sync."}
+                  : "Check back for new picks."}
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 {categories.map((category) => {
@@ -100,7 +102,9 @@ export default async function ProductsPage() {
 
       <section className="section-tight">
         <div className="container-page">
-          <ProductExplorer products={products} demoMode={isDemoMode()} />
+          <h2 className="sr-only">Shop the catalogue</h2>
+          <JsonLd data={itemListJsonLd(products)} />
+          <ProductExplorer products={products.map(toProductCard)} demoMode={isDemoMode()} />
         </div>
       </section>
     </div>

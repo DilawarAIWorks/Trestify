@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { ProductImage } from "@/components/product/product-image";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
 import { CloseIcon, SearchIcon } from "@/components/ui/icons";
 import type { NavCategory } from "@/lib/site";
 
@@ -130,27 +130,19 @@ export function SearchDialog({ open, onClose, categories }: SearchDialogProps) {
   };
 
   return (
-    <AnimatePresence>
+    <>
       {open ? (
-        <motion.div
+        <div
           key="search-overlay"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.18 }}
-          className="fixed inset-0 z-[90] flex items-start justify-center bg-black/45 px-4 pt-[12vh] backdrop-blur-sm"
+          className="fade-in fixed inset-0 z-[90] flex items-start justify-center bg-black/45 px-4 pt-[12vh] backdrop-blur-sm"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) onClose();
           }}
         >
-          <motion.div
+          <div
             role="dialog"
             aria-modal="true"
             aria-label="Search Trestify"
-            initial={{ opacity: 0, y: -12, scale: 0.985 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8, scale: 0.99 }}
-            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             className="w-full max-w-2xl overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl"
             onKeyDown={onKeyDown}
           >
@@ -162,7 +154,7 @@ export function SearchDialog({ open, onClose, categories }: SearchDialogProps) {
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search products, categories, materials…"
                 aria-label="Search query"
-                className="w-full bg-transparent text-[0.95rem] text-ink outline-none placeholder:text-muted/70"
+                className="w-full bg-transparent text-[0.95rem] text-ink outline-none placeholder:text-muted"
                 autoComplete="off"
                 spellCheck={false}
               />
@@ -204,12 +196,11 @@ export function SearchDialog({ open, onClose, categories }: SearchDialogProps) {
                         }`}
                       >
                         <span className="h-10 w-10 shrink-0 overflow-hidden rounded-lg border border-line bg-elevated">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
+                          <ProductImage
+                            sizes="48px"
                             src={result.image}
-                            alt=""
+                            alt={result.name}
                             className="h-full w-full object-cover"
-                            loading="lazy"
                           />
                         </span>
                         <span className="min-w-0 flex-1">
@@ -233,7 +224,7 @@ export function SearchDialog({ open, onClose, categories }: SearchDialogProps) {
               {query.trim().length < 2 ? (
                 <div className="px-2 py-2">
                   <p className="px-2 pb-2 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-muted">
-                    Browse by room
+                    Browse by category
                   </p>
                   <div className="grid grid-cols-2 gap-1.5">
                     {categories.map((category) => (
@@ -280,9 +271,9 @@ export function SearchDialog({ open, onClose, categories }: SearchDialogProps) {
                 to close
               </span>
             </div>
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
       ) : null}
-    </AnimatePresence>
+    </>
   );
 }

@@ -28,7 +28,7 @@ export async function middleware(request: NextRequest) {
   }
 
   const response = NextResponse.next();
-  if (NOINDEX_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
+  if (!pathname.startsWith("/api/images/") && NOINDEX_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
   }
   return response;

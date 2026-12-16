@@ -1,18 +1,21 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { useCatalogueParams } from "@/components/product/use-catalogue-params";
+import { useMemo } from "react";
 import { ProductCard } from "@/components/product/product-card";
-import type { Product } from "@/types/product";
+import type { ProductCardData } from "@/types/product";
 
 interface CategoryGridProps {
-  products: Product[];
+  products: ProductCardData[];
   subcategories: string[];
   demoMode: boolean;
 }
 
 export function CategoryGrid({ products, subcategories, demoMode }: CategoryGridProps) {
-  const [active, setActive] = useState<string>("All");
+  const { params, update } = useCatalogueParams();
+  const selected = params.get("subcategory");
+  const active = selected && subcategories.includes(selected) ? selected : "All";
+  const setActive = (value: string) => update({ subcategory: value === "All" ? "" : value });
 
   const filtered = useMemo(() => {
     if (active === "All") return products;
@@ -29,15 +32,6 @@ export function CategoryGrid({ products, subcategories, demoMode }: CategoryGrid
     return map;
   }, [products]);
 
-  if (products.length === 0) {
-    return (
-      <div className="empty-state">
-        <p className="font-display text-xl text-ink">This shelf is being curated.</p>
-        <p>Products appear here after the next sheet sync.</p>
-      </div>
-    );
-  }
-
   return (
     <div>
       {subcategories.length > 0 ? (
@@ -49,7 +43,7 @@ export function CategoryGrid({ products, subcategories, demoMode }: CategoryGrid
             onClick={() => setActive("All")}
           >
             All
-            <span className="text-[0.65rem] opacity-60">{products.length}</span>
+            <span className="text-[0.65rem]">{products.length}</span>
           </button>
           {subcategories.map((subcategory) => (
             <button
@@ -60,7 +54,7 @@ export function CategoryGrid({ products, subcategories, demoMode }: CategoryGrid
               onClick={() => setActive(subcategory)}
             >
               {subcategory}
-              <span className="text-[0.65rem] opacity-60">
+              <span className="text-[0.65rem]">
                 {counts.get(subcategory) ?? 0}
               </span>
             </button>
@@ -68,22 +62,11 @@ export function CategoryGrid({ products, subcategories, demoMode }: CategoryGrid
         </div>
       ) : null}
 
-      <motion.div layout className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <AnimatePresence mode="popLayout" initial={false}>
-          {filtered.map((product) => (
-            <motion.div
-              key={product.slug}
-              layout
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.98 }}
-              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <ProductCard product={product} demoMode={demoMode} />
-            </motion.div>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {filtered.map((product, index) => (
+            <ProductCard priority={index === 0} key={product.slug} product={product} demoMode={demoMode} />
           ))}
-        </AnimatePresence>
-      </motion.div>
+      </div>
 
       {filtered.length === 0 ? (
         <p className="py-10 text-center text-sm text-muted">

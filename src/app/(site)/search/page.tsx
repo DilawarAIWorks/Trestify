@@ -88,8 +88,8 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                   type="search"
                   name="q"
                   defaultValue={query}
-                  placeholder="Try “air fryer”, “linen”, or “desk lamp”"
-                  className="w-full bg-transparent text-sm text-ink outline-none placeholder:text-muted/70"
+                  placeholder="Try “velvet”, “lip stain”, or “sleep mask”"
+                  className="w-full bg-transparent text-sm text-ink outline-none placeholder:text-muted"
                   autoFocus
                 />
               </label>
@@ -118,7 +118,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
             <div className="empty-state">
               <p className="font-display text-2xl text-ink">No results for “{query}”.</p>
               <p className="max-w-md">
-                Try a broader term, or browse the four primary rooms below.
+                Try a broader term, or browse the categories below.
               </p>
               <div className="flex flex-wrap justify-center gap-2">
                 {categories.map(({slug, name}) => (
@@ -191,7 +191,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
       {!needle ? (
         <section className="section-tight">
           <div className="container-page">
-            <SectionHeader kicker="Browse instead" title="Start with a room." />
+            <SectionHeader kicker="Browse instead" title="Start with a category." />
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {categories.map(({slug, name}) => (
                 <Link
@@ -205,7 +205,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
               ))}
             </div>
             <p className="mt-4 text-xs text-muted">
-              Try a product name, a colour or a material such as velvet.
+              Try a product name, a color or a material such as velvet.
             </p>
           </div>
         </section>
