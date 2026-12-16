@@ -87,15 +87,12 @@ export default function BlogIndexPage() {
                   </article>
                 ) : null}
               </div>
-              <div className="space-y-6 border-t border-line pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+              {rest.length > 0 && <div className="space-y-6 border-t border-line pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
                 <p className="kicker-plain">More from the desk</p>
                 {rest.map((post) => (
                   <PostCard key={post.slug} post={post} />
                 ))}
-                {rest.length === 0 ? (
-                  <p className="text-sm text-muted">More notes are in progress.</p>
-                ) : null}
-              </div>
+              </div>}
             </div>
           )}
         </div>
