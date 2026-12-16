@@ -1,3 +1,5 @@
+import { getCatalogProducts } from "@/lib/catalog";
+import { getEditor } from "@/lib/env";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -13,6 +15,11 @@ import { formatDate } from "@/lib/utils";
 
 interface PostPageProps {
   params: Promise<{ slug: string }>;
+}
+
+// Generate each public path on first request, then use the layout's ISR interval.
+export function generateStaticParams() {
+  return [];
 }
 
 export async function generateMetadata({ params }: PostPageProps): Promise<Metadata> {
@@ -41,6 +48,7 @@ export default async function PostPage({ params }: PostPageProps) {
   const post = getPostBySlug(slug);
   if (!post) notFound();
 
+  const mentioned = (await getCatalogProducts()).filter(p => post.productSlugs?.includes(p.slug));
   const more = getPosts()
     .filter((item) => item.slug !== post.slug)
     .slice(0, 2);
@@ -81,6 +89,7 @@ export default async function PostPage({ params }: PostPageProps) {
             <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted">
               <span>Updated {formatDate(post.updatedAt, { month: "long", day: "numeric", year: "numeric" })}</span>
               <span aria-hidden="true">·</span>
+              <Link href="/about">{getEditor().name}</Link>
               <span>{post.readTime}</span>
               <span aria-hidden="true">·</span>
               <span>Trestify Editorial</span>
@@ -114,6 +123,14 @@ export default async function PostPage({ params }: PostPageProps) {
           </div>
 
           <div className="mt-10 border-t border-line pt-6">
+            {mentioned.length > 0 && (
+              <section className="mb-5">
+                <h2 className="font-display text-xl font-semibold">Compare the two sets</h2>
+                {mentioned.map(product => <p key={product.slug} className="mt-2">
+                  <Link className="link-accent" href={`/products/${product.slug}`}>{product.name}</Link>
+                </p>)}
+              </section>
+            )}
             <AffiliateDisclosure />
           </div>
 
